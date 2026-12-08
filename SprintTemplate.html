@@ -1,0 +1,3488 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sprint 1 — Interactive assignment</title>
+    <style>
+      :root {
+        /* Palette — refined for contrast on teaching UI */
+        --bg: #f5f7f8;
+        --bg-elev: #ffffff;
+        --bg-secondary: #e3eef0;
+        --heading: #165865;
+        --heading-2: #397b85;
+        --ink: #15282e;
+        --muted: #3d555c;
+        --line: #c5d0d3;
+        --accent: #165865;
+        --accent-soft: #e3eef0;
+        --chip-border: #a8c5c9;
+        --try-bg: #eef6f4;
+        --try-border: #165865;
+        --check-bg: #eef1f6;
+        --check-border: #234e85;
+        --decor: #c99a45;
+        --code-bg: #17252e;
+        --code-ink: #e2e8f0;
+        --info: #234e85;
+        --must: #165865;
+        --should: #80540d;
+        --stretch: #65458b;
+        --warn-bg: #f7edd9;
+        --warn-ink: #80540d;
+        --ok: #346044;
+        --ok-soft: #e4efe7;
+        --bad: #9c3333;
+        --bad-soft: #f6e6e6;
+        --shadow:
+          0 1px 2px rgba(32, 54, 60, 0.06), 0 8px 24px rgba(32, 54, 60, 0.07);
+        --radius: 12px;
+        --font: 'Segoe UI', 'Candara', 'Gill Sans', sans-serif;
+        --mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+        --sidebar: 280px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--ink);
+        background:
+          radial-gradient(
+            1200px 500px at 10% -10%,
+            #e3eef0 0%,
+            transparent 55%
+          ),
+          radial-gradient(900px 400px at 100% 0%, #e8eef2 0%, transparent 50%),
+          var(--bg);
+        line-height: 1.55;
+      }
+
+      a {
+        color: var(--heading-2);
+      }
+      h1,
+      h2,
+      h3 {
+        color: var(--heading);
+      }
+      h4,
+      h5 {
+        color: var(--heading-2);
+      }
+      code,
+      .mono {
+        font-family: var(--mono);
+        font-size: 0.92em;
+      }
+
+      /* Inline path / filename chips in teaching + instruction copy */
+      .panel code,
+      .step code,
+      .hero code,
+      .scope code {
+        display: inline;
+        padding: 0.08em 0.38em;
+        border-radius: 5px;
+        background: var(--accent-soft);
+        color: var(--heading);
+        border: 1px solid var(--chip-border);
+        font-weight: 600;
+        font-size: 0.86em;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      /* Fenced examples must beat .step/.panel chip styles (higher specificity) */
+      .step pre code,
+      .panel pre code,
+      .example-frame code {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-weight: 400;
+        white-space: pre;
+        overflow-wrap: normal;
+        word-break: normal;
+        font-size: inherit;
+      }
+
+      .example-frame {
+        margin: 0.35rem 0 0;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #2a3a45;
+        background: var(--code-bg);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      .example-frame-header {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.45rem 0.7rem;
+        background: linear-gradient(180deg, #1f303b 0%, #17252e 100%);
+        border-bottom: 1px solid #2f4250;
+      }
+      .example-lang {
+        flex-shrink: 0;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 0.15rem 0.45rem;
+        border-radius: 4px;
+        background: #c99a45;
+        color: #17252e;
+      }
+      .example-frame-title {
+        font-size: 0.8rem;
+        color: #b8c5d0;
+        line-height: 1.3;
+        min-width: 0;
+      }
+      .example-pre {
+        margin: 0;
+        padding: 0.85rem 0.9rem;
+        overflow: auto;
+        background: transparent;
+        color: var(--code-ink);
+        border-radius: 0;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        line-height: 1.55;
+      }
+      .step .collapse.example-collapse,
+      .panel .collapse.example-collapse {
+        background: transparent;
+        border-color: #9bb8bc;
+      }
+      .collapse.example-collapse > summary {
+        color: var(--heading);
+      }
+      .collapse.example-collapse .body {
+        padding: 0.55rem 0.65rem 0.65rem;
+        border-top: 1px solid var(--line);
+        background: #eef5f5;
+      }
+
+      .steps {
+        list-style: none;
+        margin: 0.75rem 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        counter-reset: step;
+      }
+      .step {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #f2f7f7 100%);
+        counter-increment: step;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .step-num {
+        width: 1.85rem;
+        height: 1.85rem;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+      }
+      .step-num::before {
+        content: counter(step);
+      }
+      .step-body {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .step-title {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--heading);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .step-check {
+        margin-top: 0.2rem;
+        flex-shrink: 0;
+        accent-color: var(--accent);
+      }
+      .step-do {
+        margin: 0.55rem 0 0.55rem;
+        padding: 0.65rem 0.75rem;
+        color: var(--ink);
+        font-size: 0.95rem;
+        line-height: 1.45;
+        background: var(--try-bg);
+        border-radius: 8px;
+        border-left: 3px solid var(--try-border);
+      }
+      .step-do::before {
+        content: 'Try this';
+        display: block;
+        margin: 0 0 0.35rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--try-border);
+      }
+      .step-verify {
+        margin: 0 0 0.35rem;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.9rem;
+        color: var(--ink);
+        line-height: 1.45;
+        background: var(--check-bg);
+        border-radius: 8px;
+        border-left: 3px solid var(--check-border);
+      }
+      .step-verify::before {
+        content: 'Check your work';
+        display: block;
+        margin: 0 0 0.35rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--check-border);
+      }
+      .step-extras {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .step .collapse {
+        margin: 0;
+        background: var(--bg-elev);
+      }
+      .path-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin: 0.35rem 0 0.75rem;
+      }
+      .path-list code {
+        white-space: nowrap;
+      }
+      .goal-blurb {
+        margin: 0 0 0.85rem;
+        font-size: 1.02rem;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: var(--sidebar) 1fr;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: auto;
+        padding: 1.25rem 1rem 2rem;
+        border-right: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 0.35rem;
+      }
+      .sidebar h1 {
+        font-size: 1.15rem;
+        margin: 0 0 1rem;
+        line-height: 1.3;
+        color: var(--heading);
+      }
+
+      .progress-card {
+        background: var(--bg-elev);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.85rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+      }
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 0.45rem;
+      }
+      .bar {
+        height: 10px;
+        background: var(--bg-secondary);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar > span {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--heading), var(--heading-2));
+        transition: width 0.35s ease;
+      }
+      .breakdown {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.65rem;
+        font-size: 0.78rem;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+      }
+      .chip.must {
+        border-color: var(--line);
+        color: var(--must);
+        background: var(--accent-soft);
+      }
+      .chip.should {
+        border-color: #e2c58a;
+        color: var(--should);
+        background: var(--warn-bg);
+      }
+      .chip.stretch {
+        border-color: #c9b6df;
+        color: var(--stretch);
+        background: #efe8f6;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
+        margin-bottom: 0.85rem;
+      }
+      .filters button {
+        font: inherit;
+        font-size: 0.82rem;
+        padding: 0.4rem 0.5rem;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .filters button[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .ticket-nav {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .ticket-nav button {
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        font-size: 0.82rem;
+        padding: 0.45rem 0.55rem;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        cursor: pointer;
+        color: var(--ink);
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.4rem;
+        align-items: start;
+      }
+      .ticket-nav button:hover {
+        background: var(--accent-soft);
+      }
+      .ticket-nav button[aria-current='true'] {
+        background: var(--bg-elev);
+        border-color: var(--line);
+        box-shadow: var(--shadow);
+      }
+      .ticket-nav .id {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .ticket-nav .title {
+        line-height: 1.25;
+      }
+      .badge {
+        font-size: 0.68rem;
+        padding: 0.1rem 0.35rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .badge.done {
+        background: var(--ok-soft);
+        border-color: #a8c4b0;
+        color: var(--ok);
+      }
+      .badge.quiz-passed {
+        background: var(--ok-soft);
+        border-color: #a8c4b0;
+        color: var(--ok);
+      }
+      .badge.quiz-failed {
+        background: var(--bad-soft);
+        border-color: #e0a8a8;
+        color: var(--bad);
+      }
+      .badge.quiz-partial {
+        background: var(--warn-bg);
+        border-color: #e2c58a;
+        color: var(--should);
+      }
+
+      .sidebar-actions {
+        margin-top: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .sidebar-actions button,
+      .btn {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 0.5rem 0.75rem;
+        color: var(--ink);
+      }
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.08);
+      }
+      .btn-ghost:hover {
+        background: var(--accent-soft);
+      }
+      .btn-warn {
+        background: var(--warn-bg);
+        border-color: #e2c58a;
+        color: var(--warn-ink);
+      }
+
+      .main {
+        padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem;
+        max-width: 920px;
+        transition: background 0.25s ease;
+      }
+
+      /* Priority page washes — light accents; panels stay the readable focus */
+      body.ticket-priority-must {
+        background:
+          radial-gradient(1200px 500px at 10% -10%, #dcecea 0%, transparent 55%),
+          radial-gradient(900px 400px at 100% 0%, #e8f1f2 0%, transparent 50%),
+          #f3f8f8;
+      }
+      body.ticket-priority-should {
+        background:
+          radial-gradient(1200px 500px at 10% -10%, #f3e9d4 0%, transparent 55%),
+          radial-gradient(900px 400px at 100% 0%, #f8f2e6 0%, transparent 50%),
+          #faf7f1;
+      }
+      body.ticket-priority-stretch {
+        background:
+          radial-gradient(1200px 500px at 10% -10%, #e8e0f0 0%, transparent 55%),
+          radial-gradient(900px 400px at 100% 0%, #f1ecf6 0%, transparent 50%),
+          #f7f4fa;
+      }
+
+      .hero {
+        background: var(--bg-elev);
+        border: 1px solid var(--line);
+        border-radius: calc(var(--radius) + 2px);
+        padding: 1.25rem 1.35rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1.25rem;
+        border-left: 4px solid var(--accent);
+      }
+      body.ticket-priority-must .hero {
+        border-left-color: var(--must);
+      }
+      body.ticket-priority-should .hero {
+        border-left-color: var(--should);
+      }
+      body.ticket-priority-stretch .hero {
+        border-left-color: var(--stretch);
+      }
+      .hero h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.45rem;
+      }
+      .hero p {
+        margin: 0.45rem 0;
+        color: var(--ink);
+      }
+      .hero .lede {
+        color: var(--muted);
+      }
+
+      .panel {
+        background: var(--bg-elev);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.15rem 1.25rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .panel h3 {
+        margin: 0 0 0.65rem;
+        font-size: 1.05rem;
+      }
+      .panel h4 {
+        margin: 1rem 0 0.4rem;
+        font-size: 0.95rem;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 0.85rem;
+      }
+
+      ul.compact,
+      ol.compact {
+        margin: 0.35rem 0 0.5rem;
+        padding-left: 1.2rem;
+      }
+      ul.compact li,
+      ol.compact li {
+        margin: 0.25rem 0;
+      }
+
+      .docs {
+        font-size: 0.9rem;
+      }
+      .docs li {
+        margin: 0.2rem 0;
+      }
+
+      details.collapse {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        margin: 0.55rem 0;
+        overflow: hidden;
+      }
+      details.collapse > summary {
+        cursor: pointer;
+        padding: 0.65rem 0.85rem;
+        font-weight: 600;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      details.collapse > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.collapse > summary::before {
+        content: '▸';
+        color: var(--accent);
+        font-size: 0.85rem;
+      }
+      details.collapse[open] > summary::before {
+        content: '▾';
+      }
+      details.collapse .body {
+        padding: 0 0.85rem 0.85rem;
+        border-top: 1px solid var(--line);
+      }
+      pre {
+        margin: 0.5rem 0 0;
+        padding: 0.75rem;
+        overflow: auto;
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+      .quiz-q {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.85rem;
+        margin: 0.65rem 0;
+        background: var(--bg);
+      }
+      .quiz-q p {
+        margin: 0 0 0.55rem;
+        font-weight: 600;
+        color: var(--heading);
+      }
+      .choices {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .choices label {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+        padding: 0.45rem 0.55rem;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .choices label:hover {
+        background: var(--accent-soft);
+      }
+      .choices label.correct {
+        background: var(--ok-soft);
+        border-color: #a8c4b0;
+      }
+      .choices label.incorrect {
+        background: var(--bad-soft);
+        border-color: #e0a8a8;
+      }
+      .explain {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .explain.ok {
+        color: var(--ok);
+      }
+      .explain.bad {
+        color: var(--bad);
+      }
+
+      .accept-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .accept-list li {
+        display: flex;
+        gap: 0.55rem;
+        align-items: flex-start;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--bg-secondary);
+      }
+      .accept-list li:last-child {
+        border-bottom: 0;
+      }
+      .accept-list input {
+        margin-top: 0.3rem;
+      }
+
+      .banner {
+        border-radius: 10px;
+        padding: 0.75rem 0.9rem;
+        margin: 0.75rem 0;
+        font-size: 0.92rem;
+      }
+      .banner.warn {
+        background: var(--warn-bg);
+        border: 1px solid #e2c58a;
+        color: var(--warn-ink);
+      }
+      .banner.ok {
+        background: var(--ok-soft);
+        border: 1px solid #a8c4b0;
+        color: var(--ok);
+      }
+      .banner.info {
+        background: #e8eef6;
+        border: 1px solid #9bb0d0;
+        color: var(--info);
+      }
+
+      .ticket-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      .ticket-actions .spacer {
+        flex: 1;
+      }
+
+      .scope {
+        background: #f7f1e3;
+        border-left: 3px solid var(--decor);
+        padding: 0.65rem 0.85rem;
+        border-radius: 0 8px 8px 0;
+      }
+
+      .intro-grid {
+        display: grid;
+        gap: 0.75rem;
+      }
+      @media (min-width: 720px) {
+        .intro-grid.two {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      table.simple {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      table.simple th,
+      table.simple td {
+        border: 1px solid var(--line);
+        padding: 0.4rem 0.55rem;
+        text-align: left;
+        vertical-align: top;
+      }
+      table.simple th {
+        background: var(--accent-soft);
+        color: var(--heading);
+      }
+
+      .footer-note {
+        margin-top: 1.5rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: relative;
+          height: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .ticket-nav {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .ticket-nav {
+          grid-template-columns: 1fr;
+        }
+        .filters {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Sprint navigation">
+        <p class="brand">Task Progress Tracker</p>
+        <h1>Sprint 1 — Interactive</h1>
+
+        <div class="progress-card">
+          <div class="progress-meta">
+            <span id="progressLabel">0 / 15 done</span>
+            <strong id="progressPct">0%</strong>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <span id="progressBar"></span>
+          </div>
+          <div class="breakdown" id="progressBreakdown"></div>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter tickets">
+          <button type="button" data-filter="all" aria-pressed="true">
+            All
+          </button>
+          <button type="button" data-filter="1" aria-pressed="false">
+            Week 1
+          </button>
+          <button type="button" data-filter="2" aria-pressed="false">
+            Week 2
+          </button>
+          <button type="button" data-filter="stretch" aria-pressed="false">
+            Stretch
+          </button>
+        </div>
+
+        <nav aria-label="Tickets">
+          <ul class="ticket-nav" id="ticketNav"></ul>
+        </nav>
+
+        <div class="sidebar-actions">
+          <button type="button" class="btn-ghost" id="showIntroBtn">
+            Sprint overview
+          </button>
+          <button type="button" class="btn-warn" id="resetBtn">
+            Reset progress
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section
+          id="introView"
+          class="hero"
+          aria-labelledby="introTitle"
+        ></section>
+        <section id="ticketView" class="hidden" aria-live="polite"></section>
+        <p class="footer-note">
+          Content adapted from <span class="mono">sprint-01-tickets.md</span>.
+          Progress is stored only in this browser (<span class="mono"
+            >localStorage</span
+          >).
+        </p>
+      </main>
+    </div>
+
+    <script>
+      const STORAGE_KEY = 's1-interactive-progress-v1';
+
+      const SPRINT = {
+        title: 'Sprint 1 — Foundation & scaffolding',
+        intro: [
+          'Picture an empty office building that is not open yet. The power is on, the lobby lights work, the front door opens, and a sign on the street says “Task Progress Tracker.” A visitor can walk in and see empty floors—but there is no reception desk, no task boards, and nobody can plan or log work.',
+          'That is Sprint 1 on purpose. Your job is the building: Compose (db + api + later web), GET /health, a React placeholder, and a README so a classmate can find the light switches. Later sprints assume those switches work.',
+          'Leave login, tasks, categories, dependencies, charts, and AI for later. When the README demo works, you are ready for Sprint 2.',
+        ],
+        success: [
+          'Copy .env.example → .env',
+          'Run docker compose up --build',
+          'Hit the API health endpoint and get JSON back',
+          'Open the frontend placeholder UI and see Task Progress Tracker (ideally with a health indicator)',
+        ],
+        learn: [
+          'Structure a full-stack monorepo (backend/, frontend/, docs/) with a root .gitignore',
+          'Start a layered FastAPI backend (api → services → repositories → models/db)',
+          'Run a minimal FastAPI service with Uvicorn and a health endpoint',
+          'Configure PostgreSQL and the API with Docker Compose and .env',
+          'Bootstrap a React + TypeScript (Vite) app that can call the API',
+          'Write startup docs so teammates can follow from a clean clone',
+        ],
+        tools: [
+          [
+            'Git + monorepo layout',
+            'One repo for backend/, frontend/, docs/; root .gitignore',
+          ],
+          [
+            'Python venv + pip / requirements.txt',
+            'Isolated backend dependencies',
+          ],
+          ['FastAPI + Uvicorn', 'HTTP API and ASGI server'],
+          ['OpenAPI (/docs)', 'Interactive API explorer'],
+          [
+            'Pydantic / pydantic-settings',
+            'Request/response shapes and env config',
+          ],
+          ['PostgreSQL', 'Database (via Compose)'],
+          ['Docker + Docker Compose', 'Run db, api, and later web together'],
+          ['React + TypeScript + Vite', 'Frontend SPA shell'],
+          ['React Router', 'Client-side routes (home placeholder)'],
+          ['.env / .env.example', 'Config without committing secrets'],
+        ],
+        weekMap: [
+          [
+            '1',
+            'Monorepo, FastAPI /health, env, Compose db + api',
+            'S1-01 … S1-08',
+            'Teammate runs Compose; /health succeeds',
+          ],
+          [
+            '2',
+            'Vite React shell, health indicator, web in Compose, README',
+            'S1-09 … S1-13',
+            'Full demo from the README alone',
+          ],
+        ],
+        architecture: `backend/app/
+  main.py                 # composition root (wire app only)
+  api/                    # presentation — routers, HTTP status, Depends
+  schemas/                # Pydantic request/response DTOs
+  services/               # business rules / use cases (no FastAPI imports)
+  repositories/           # persistence (SQLAlchemy queries / sessions)
+  models/                 # ORM entities (empty until Sprint 2)
+  db/                     # infrastructure — Base, engine, SessionLocal, get_db (Sprint 2)
+  core/                   # cross-cutting — settings (later: security)
+  admin.py                # SQLAdmin (Sprint 2)`,
+        tickets: [],
+      };
+
+      /* ---- tickets (content + quizzes) ---- */
+      SPRINT.tickets = [
+        {
+          id: 'S1-01',
+          title: 'Create monorepo layout and root .gitignore',
+          week: 1,
+          priority: 'Must',
+          type: 'chore',
+          estimate: 'M',
+          dependsOn: '—',
+          newHereTitle: 'monorepo and Git ignore rules',
+          newHere: [
+            'A <strong>monorepo</strong> is a single Git repository that holds more than one application or package—here, the backend API, frontend UI, and course docs live side by side.',
+            'Why we use it: one clone/PR can change API and UI together; shared docs and Compose stay next to the code; you avoid “which repo has the latest frontend?” confusion.',
+            'It is <em>not</em> the same as dumping everything in one giant folder. Keep clear boundaries (<code>backend/</code>, <code>frontend/</code>).',
+            'Add a root <strong>.gitignore</strong> in this ticket, before venvs, <code>node_modules</code>, or <code>.env</code>, so later tickets never track junk or secrets.',
+            '<code>.env.example</code> is the opposite: a safe template of variable <em>names</em> (no real secrets). It <strong>should</strong> be committed. Ignore rules must not exclude it.',
+          ],
+          ignoreTable: [
+            ['.env', 'May contain passwords and secrets'],
+            ['.venv/, venv/', 'Huge, machine-specific Python env'],
+            ['node_modules/', 'Huge, reinstallable frontend deps'],
+            ['__pycache__/, *.pyc', 'Python bytecode caches'],
+            ['dist/, build/', 'Build output'],
+          ],
+          docs: [
+            [
+              'What is a monorepo?',
+              'https://www.atlassian.com/git/tutorials/monorepos',
+            ],
+            ['Git documentation', 'https://git-scm.com/doc'],
+            ['gitignore documentation', 'https://git-scm.com/docs/gitignore'],
+            ['github/gitignore', 'https://github.com/github/gitignore'],
+            [
+              'Ignoring files (GitHub Docs)',
+              'https://docs.github.com/en/get-started/git-basics/ignoring-files',
+            ],
+          ],
+          task: "You're going to sketch the project's \"building floors\": separate homes for the API, the React app, and docs—plus a .gitignore that keeps secrets and junk out of Git from day one.",
+          instructions: [
+            {
+              title: 'Lay out the three main floors',
+              do: 'At the repo root, create <code>backend/</code>, <code>frontend/</code>, and <code>docs/</code> so each part of the product has a clear home.',
+              verify: 'Pause and check those three folders exist side by side at the top of the repo.',
+              detail: 'This monorepo shape is the map teammates will use for the rest of the course.',
+            },
+            {
+              title: 'Keep the sprint tickets where the links expect them',
+              do: 'Leave existing sprint tickets under <code>docs/task-tracker/sprints/</code> (including <code>tickets/</code>).',
+              verify: 'You should still be able to open the sprint docs without broken relative links.',
+              hint: 'If you move those files, every relative link that pointed at the old path needs updating too.',
+            },
+            {
+              title: 'Introduce the product in a README stub',
+              do: 'Create or update root <code>README.md</code> with one short paragraph that names <strong>Task Progress Tracker</strong>.',
+              verify: 'A classmate opening the repo should see the product name right away.',
+              detail: 'Later (S1-13) you will turn this stub into a full start-here runbook.',
+            },
+            {
+              title: 'Teach Git what never to commit',
+              do: 'Add a root <code>.gitignore</code> for <code>.env</code>, venvs, caches, <code>node_modules/</code>, build output, and IDE folders—without ignoring <code>.env.example</code>.',
+              verify: 'Pause and confirm <code>.env.example</code> would still be allowed into Git (you will create it in S1-06).',
+              openExample: true,
+              example: {
+                title: 'Starter ignore patterns',
+                lang: 'text',
+                code: '.env\n.venv/\nvenv/\n__pycache__/\n*.pyc\nnode_modules/\ndist/\nbuild/\n.idea/\n.vscode/',
+              },
+              hint: 'Community Python + Node gitignore templates are a friendly starting point—trim what you do not need.',
+            },
+            {
+              title: 'Practice the secret-safety check',
+              do: 'Create a dummy <code>.env</code>, run <code>git status</code>, and look for whether Git wants to track it.',
+              verify: 'You should notice <code>.env</code> does <strong>not</strong> show up as a new file to commit—that is the habit this step is teaching.',
+              hint: 'If .env was already committed earlier, remove it from the index (git rm --cached .env) and treat any leaked values as compromised. Empty folders may need a .gitkeep so Git will track them.',
+            },
+            {
+              title: 'Compare with the course map',
+              do: 'Open <code>docs/task-tracker/sprints/README.md</code> and compare your folders to the target layout.',
+              verify: 'Your structure should match the course map before you move on.',
+            },
+          ],
+          stayInScope: [
+            'Leave FastAPI, Compose, and the Vite app for later tickets so this one stays about layout and ignore rules.',
+            'Leave the real .env.example contents for S1-06—you are only protecting the path for now so you can stay focused on the learning goal for this ticket.',
+            'Leave JWT, SQLAdmin, tasks, categories, and AI for later sprints so Sprint 1 stays focused on the building shell.',
+            'Avoid nesting everything under a single root src/—keep the clear backend/frontend/docs split.',
+          ],
+          hints: [],
+          codeBlocks: [],
+          acceptance: [
+            'backend/, frontend/, and docs/task-tracker/sprints/ exist',
+            'Existing sprint tickets remain under docs/task-tracker/sprints/tickets/',
+            'Layout matches the target in docs/task-tracker/sprints/README.md',
+            'Ignores .env, Python caches/venvs, node_modules, dist/build, common IDE folders',
+            '.env.example is not ignored',
+            'Accidental git status after creating .env does not show secrets as new tracked files',
+          ],
+          paths: 'backend/, frontend/, docs/, .gitignore',
+          commit:
+            'Create a new Git commit. Put S1-01 in the message, for example S1-01: short summary. Never commit .env or secrets.',
+          quiz: [
+            {
+              question: 'What should happen to .env vs .env.example in Git?',
+              choices: [
+                'Both should be committed so teammates get your passwords',
+                '.env is gitignored; .env.example is committed as a safe template of variable names',
+                'Both should be gitignored so nothing about config is shared',
+                'Only .env should be committed; .env.example is optional',
+              ],
+              correctIndex: 1,
+              explain:
+                '.env holds real secrets and stays local. .env.example lists placeholder keys so others know what to set.',
+            },
+            {
+              question: 'Why use a monorepo for this course project?',
+              choices: [
+                'So all code must live in one folder with no backend/frontend split',
+                'So Docker Compose is not needed',
+                'So one clone/PR can change API and UI together, with docs next to the code',
+                'So Git ignore rules are unnecessary',
+              ],
+              correctIndex: 2,
+              explain:
+                'A monorepo still keeps clear package boundaries; the win is shared history, docs, and Compose beside the apps.',
+            },
+            {
+              question: 'Which pattern belongs in .gitignore?',
+              choices: [
+                '.env.example',
+                'docs/task-tracker/sprints/',
+                'node_modules/ and .venv/',
+                'backend/app/main.py',
+              ],
+              correctIndex: 2,
+              explain:
+                'Generated or machine-local folders like node_modules and virtualenvs should not be committed.',
+            },
+          ],
+        },
+        {
+          id: 'S1-02',
+          title: 'FastAPI app skeleton',
+          week: 1,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'M',
+          dependsOn: 'S1-01',
+          newHereTitle: 'FastAPI, Uvicorn, and OpenAPI',
+          newHere: [
+            '<strong>FastAPI</strong> is a modern Python web framework for building HTTP APIs. You write functions, decorate routes, and FastAPI turns them into endpoints—and generates interactive API docs.',
+            '<strong>Uvicorn</strong> is an ASGI server—the process that listens on a port and runs your FastAPI app. FastAPI = the application; Uvicorn = the engine that serves it.',
+            '<strong>OpenAPI /docs:</strong> FastAPI exposes Swagger UI at <code>/docs</code> so you can try endpoints without a frontend yet.',
+            'Putting code under <code>backend/app/</code> with <code>__init__.py</code> makes <code>app</code> importable. <code>app.main:app</code> means “module <code>app.main</code>, variable named <code>app</code>”.',
+            'Create layered folders early: <code>api/</code>, <code>schemas/</code>, <code>services/</code>, <code>repositories/</code>, <code>models/</code>, <code>db/</code>, <code>core/</code>. <code>main.py</code> wires the app; it should not become a junk drawer.',
+          ],
+          docs: [
+            [
+              'FastAPI — First steps',
+              'https://fastapi.tiangolo.com/tutorial/first-steps/',
+            ],
+            [
+              'FastAPI — Bigger applications',
+              'https://fastapi.tiangolo.com/tutorial/bigger-applications/',
+            ],
+            ['Uvicorn', 'https://www.uvicorn.org/'],
+            [
+              'OpenAPI interactive docs',
+              'https://fastapi.tiangolo.com/tutorial/first-steps/#interactive-api-docs-swagger-ui',
+            ],
+          ],
+          task: "You're going to stand up a tiny FastAPI \"empty building\"—a package layout teammates will grow into, plus enough wiring that Uvicorn can boot and show you /docs.",
+          instructions: [
+            {
+              title: 'Make app an importable package',
+              do: 'Under <code>backend/</code>, create package <code>app/</code> with an empty <code>__init__.py</code> so Python treats it as a package.',
+              verify: 'You should be able to explain why that empty file matters: it lets Uvicorn load <code>app.main:app</code>.',
+              detail: 'Without the package marker, the familiar module:variable form breaks in surprising ways.',
+            },
+            {
+              title: 'Sketch the layered floors early',
+              do: 'Create <code>api/</code>, <code>schemas/</code>, <code>services/</code>, <code>repositories/</code>, <code>models/</code>, <code>db/</code>, and <code>core/</code>—each with its own <code>__init__.py</code>.',
+              verify: 'Pause and count seven folders under <code>backend/app/</code>.',
+              detail: 'Some stay nearly empty until later tickets—that is intentional. You are locking the architecture while it is still cheap to do.',
+            },
+            {
+              title: 'Wire a FastAPI app variable',
+              do: 'In <code>backend/app/main.py</code>, create <code>app = FastAPI(...)</code> (optionally title it Task Progress Tracker).',
+              verify: 'Confirm the module exposes a variable literally named <code>app</code>—that is what Uvicorn looks for.',
+              detail: 'Treat main.py as a composition root: wire things here; do not dump business logic into it.',
+              openExample: true,
+              example: {
+                title: 'Minimal main.py shape',
+                lang: 'python',
+                code: 'from fastapi import FastAPI\n\napp = FastAPI(title="Task Progress Tracker")',
+              },
+            },
+            {
+              title: 'Boot Uvicorn and meet OpenAPI',
+              do: 'From <code>backend/</code>, start Uvicorn with reload, then open the interactive docs UI.',
+              verify: 'You should see http://localhost:8000/docs load—even before you add custom routes.',
+              openExample: true,
+              example: {
+                title: 'Run from backend/',
+                lang: 'bash',
+                code: 'uvicorn app.main:app --reload --host 0.0.0.0 --port 8000',
+              },
+              hint: 'If imports fail, check you are running from backend/ and that the package name matches the folder. You can install FastAPI/Uvicorn temporarily before S1-04 if you want to smoke-test now.',
+            },
+          ],
+          stayInScope: [
+            'Leave /health for S1-03 so this ticket stays about booting the skeleton.',
+            'Leave SQLAlchemy, models, and SQLAdmin for Sprint 2—empty floors are enough here so you can stay focused on the learning goal for this ticket.',
+            'Prefer the package path app.main:app over a loose script so local and Docker runs stay consistent later.',
+          ],
+          hints: [
+            'Prefer app.main:app over a loose script path so Docker and local runs stay consistent.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'backend/app/main.py (or equivalent) creates a FastAPI app',
+            'Layered packages exist under backend/app/ (api, schemas, services, repositories, models, db, core)',
+            'App starts locally with a documented Uvicorn command',
+            'Package imports without error from the backend working directory',
+          ],
+          paths: 'backend/app/main.py, layered packages under backend/app/',
+          commit:
+            'Create a new Git commit with S1-02 in the message. Never commit .env or secrets.',
+          quiz: [
+            {
+              question: 'What is the relationship between FastAPI and Uvicorn?',
+              choices: [
+                'Uvicorn is the web framework; FastAPI is the ASGI server',
+                'FastAPI is the application framework; Uvicorn is the ASGI server that runs it',
+                'They are two names for the same library',
+                'FastAPI only works with the Django development server',
+              ],
+              correctIndex: 1,
+              explain:
+                'You write the FastAPI app; Uvicorn listens on a port and serves that ASGI app.',
+            },
+            {
+              question: 'What does uvicorn app.main:app mean?',
+              choices: [
+                'Run the file app.main.py and ignore Python packages',
+                'Module app.main, look for a variable named app',
+                'Always open /docs automatically',
+                'Install FastAPI from PyPI',
+              ],
+              correctIndex: 1,
+              explain:
+                'The form is module:variable — package app, module main, attribute app.',
+            },
+            {
+              question:
+                'Where should business logic live in the layered layout?',
+              choices: [
+                'Only in main.py',
+                'In api/ routers mixed with SQL queries',
+                'In services/ (use cases), not as FastAPI imports inside inward layers',
+                'Only in the frontend',
+              ],
+              correctIndex: 2,
+              explain:
+                'Outer layers call inward; services hold use cases without FastAPI imports.',
+            },
+          ],
+        },
+        {
+          id: 'S1-03',
+          title: 'Health endpoint',
+          week: 1,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'S',
+          dependsOn: 'S1-02',
+          newHereTitle: 'health checks and HTTP JSON APIs',
+          newHere: [
+            'A <strong>health endpoint</strong> (often <code>GET /health</code>) answers: “Is this process up?” Compose, load balancers, and your frontend can call it without business data.',
+            '<strong>HTTP status codes</strong> matter: <code>200</code> means OK. Later you may use <code>503</code> when a dependency is down—for Sprint 1, keep <code>/health</code> as a simple liveness signal.',
+            '<strong>JSON</strong> (<code>{ "status": "ok" }</code>) is the usual API response format—easy for browsers, curl, and React.',
+            'Prefer an <code>APIRouter</code> in <code>api/</code> that calls a <strong>service</strong> and returns a <strong>schema</strong>. Practice <code>api → services</code> even for a tiny route.',
+          ],
+          docs: [
+            [
+              'FastAPI — Path operation',
+              'https://fastapi.tiangolo.com/tutorial/first-steps/',
+            ],
+            [
+              'FastAPI — Response model',
+              'https://fastapi.tiangolo.com/tutorial/response-model/',
+            ],
+            [
+              'HTTP status codes (MDN)',
+              'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status',
+            ],
+          ],
+          task: "You're going to practice the course layering pattern on a tiny route: GET /health as a friendly “is the API up?” signal for Compose, OpenAPI, and later the frontend.",
+          instructions: [
+            {
+              title: 'Describe the health response shape',
+              do: 'Create <code>backend/app/schemas/health.py</code> with a Pydantic model that has <code>status: str</code>.',
+              verify: 'Pause and confirm the schema imports cleanly—this is the contract OpenAPI will show.',
+              detail: 'Even a tiny route deserves a schema so later tickets can copy the same habit.',
+              openExample: true,
+              example: {
+                title: 'Schema sketch',
+                lang: 'python',
+                code: 'from pydantic import BaseModel\n\nclass HealthResponse(BaseModel):\n    status: str',
+              },
+            },
+            {
+              title: 'Put the “ok” decision in a service',
+              do: 'Add <code>backend/app/services/health.py</code> with a function that returns something like <code>"ok"</code>.',
+              verify: 'Glance at the file: no FastAPI imports should sneak in here.',
+              detail: 'Keeping services framework-light makes them easier to reason about (and test later).',
+            },
+            {
+              title: 'Expose GET /health on a router',
+              do: 'Add <code>backend/app/api/health.py</code> with an <code>APIRouter</code> that calls the service and returns HTTP 200 JSON.',
+              verify: 'You should be able to point to where the HTTP concern lives (the router) vs the status value (the service).',
+              hint: 'Keep the handler tiny: parse nothing, call the service, return the schema.',
+            },
+            {
+              title: 'Mount the router on the app',
+              do: 'In <code>backend/app/main.py</code>, include the health router with <code>app.include_router(...)</code>.',
+              verify: 'Pause and confirm the route is wired—main.py should stay a composition root.',
+            },
+            {
+              title: 'Try the endpoint like a teammate would',
+              do: 'Open <code>/docs</code> and use “Try it out”, or curl the endpoint from a terminal.',
+              verify: 'You should see HTTP 200 and a clear JSON status body.',
+              openExample: true,
+              example: {
+                title: 'Smoke-check health',
+                lang: 'bash',
+                code: 'curl http://localhost:8000/health',
+              },
+            },
+          ],
+          stayInScope: [
+            'Leave database checks for stretch S1-S1—liveness alone is the learning goal here.',
+            'Leave JWT, tasks, and admin UI for Sprint 2 so you can focus on the layering pattern.',
+            'Skip putting secrets, env dumps, or stack traces in the response—health should stay boring and safe.',
+          ],
+          hints: [
+            'Practice api → services → schema even though the logic is tiny—this is the Sprint 2+ pattern.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'GET /health returns HTTP 200',
+            'Response body includes a clear status (e.g. { "status": "ok" })',
+            'Route lives in api/, calls a services/ function, and uses a schemas/ response model',
+            'Endpoint is visible in OpenAPI (/docs)',
+          ],
+          paths:
+            'backend/app/api/health.py, services/health.py, schemas/health.py',
+          commit: 'Create a new Git commit with S1-03 in the message.',
+          quiz: [
+            {
+              question: 'What is the main purpose of GET /health in Sprint 1?',
+              choices: [
+                'Return the full list of tasks',
+                'Signal whether the API process is up (liveness)',
+                'Authenticate JWT tokens',
+                'Create the Postgres database',
+              ],
+              correctIndex: 1,
+              explain:
+                'Health is a tiny liveness check—not business data or auth.',
+            },
+            {
+              question:
+                'Which layering matches the course pattern for /health?',
+              choices: [
+                'Put SQL and FastAPI imports all in main.py only',
+                'api router → service function → schema response model',
+                'Frontend React component calls Postgres directly',
+                'Only a repository, no router',
+              ],
+              correctIndex: 1,
+              explain:
+                'Even a tiny route should practice api → services → schema.',
+            },
+            {
+              question:
+                'For a healthy liveness response in Sprint 1, which status is expected?',
+              choices: ['404', '401', '200', '301'],
+              correctIndex: 2,
+              explain:
+                '200 with a JSON status body is the Sprint 1 liveness signal.',
+            },
+          ],
+        },
+        {
+          id: 'S1-04',
+          title: 'Python dependencies',
+          week: 1,
+          priority: 'Must',
+          type: 'chore',
+          estimate: 'S',
+          dependsOn: 'S1-02',
+          newHereTitle: 'virtual environments and requirements.txt',
+          newHere: [
+            'A <strong>virtual environment</strong> (venv) is an isolated Python installation for this project. It prevents “I installed package X globally and broke another course project.”',
+            '<code>requirements.txt</code> lists third-party packages and ideally versions so classmates and Docker get the same libraries via <code>pip install -r requirements.txt</code>.',
+            '<code>uvicorn[standard]</code>: the <code>[standard]</code> extra installs optional speed/reload-related dependencies—prefer it for local development.',
+            'Pinning versions with <code>==</code> makes demos reproducible. Leaving versions open can pull breaking upgrades unexpectedly.',
+          ],
+          docs: [
+            [
+              'Python venv tutorial',
+              'https://docs.python.org/3/tutorial/venv.html',
+            ],
+            [
+              'pip requirements files',
+              'https://pip.pypa.io/en/stable/user_guide/#requirements-files',
+            ],
+            [
+              'Installing packages',
+              'https://packaging.python.org/en/latest/tutorials/installing-packages/',
+            ],
+          ],
+          task: "You're going to give yourself (and Docker) a reproducible Python sandbox: a requirements file plus a venv workflow classmates can follow.",
+          instructions: [
+            {
+              title: 'Create backend/requirements.txt',
+              do: 'Create backend/requirements.txt',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              detail: 'The [standard] extra on uvicorn installs optional speed/reload-related dependencies—prefer it for local development.',
+              openExample: true,
+              example: {
+                title: 'Example pinned requirements',
+                lang: 'text',
+                code: 'fastapi==0.115.6\nuvicorn[standard]==0.34.0\npydantic-settings==2.7.1',
+              },
+            },
+            {
+              title: 'Create and activate a virtual environment',
+              do: 'From <code>backend/</code>, create a venv and activate it before installing packages.',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              detail: 'Document these steps so a classmate on a clean machine can follow them (Windows PowerShell commands are fine for this course).',
+              openExample: true,
+              example: {
+                title: 'venv workflow (Windows PowerShell)',
+                lang: 'powershell',
+                code: 'cd backend\npython -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt',
+              },
+            },
+            {
+              title: 'Fresh install smoke test',
+              do: 'From that activated venv, run <code>uvicorn app.main:app</code> (with the host/port flags you documented in S1-02).',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Confirm the app still starts after a clean install—this is what Docker and classmates will rely on.',
+            }
+          ],
+          stayInScope: [
+            'Leave SQLAlchemy, Alembic, SQLAdmin, and JWT libraries for Sprint 2 unless you are doing stretch S1-S1 so you can stay focused on the learning goal for this ticket.',
+            'Never commit .venv/ (ignored from S1-01).',
+          ],
+          hints: [
+            'If pip is slow or blocked, check you activated the venv (your prompt usually shows (.venv)).',
+            'Pinning with == reduces surprise upgrades during the course.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Dependency file includes FastAPI and Uvicorn (and pydantic-settings if you use it)',
+            'Fresh install instructions are documented',
+            'Install + run works on a clean virtual environment',
+          ],
+          paths: 'backend/requirements.txt',
+          commit: 'Create a new Git commit with S1-04 in the message.',
+          quiz: [
+            {
+              question: 'Why use a Python virtual environment?',
+              choices: [
+                'To replace Docker Compose',
+                "To isolate this project's packages from other projects on the same machine",
+                'To commit node_modules into Git',
+                'To avoid writing requirements.txt',
+              ],
+              correctIndex: 1,
+              explain:
+                'A venv keeps dependencies project-local so global installs do not collide.',
+            },
+            {
+              question:
+                'What does pinning with == in requirements.txt help with?',
+              choices: [
+                'Making demos reproducible across machines',
+                'Automatically deploying to production Kubernetes',
+                'Hiding secrets from .env',
+                'Enabling React Router',
+              ],
+              correctIndex: 0,
+              explain:
+                'Exact versions reduce “works on my machine” surprises from unexpected upgrades.',
+            },
+          ],
+        },
+        {
+          id: 'S1-06',
+          title: 'Env example and settings',
+          week: 1,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'M',
+          dependsOn: 'S1-02',
+          newHereTitle: 'environment variables and settings objects',
+          newHere: [
+            '<strong>Environment variables</strong> are configuration values supplied outside your source code—by a .env file locally, or by Docker Compose in containers.',
+            '<code>.env</code> holds your real local values (gitignored). <code>.env.example</code> is a committed template with placeholders so others know what to fill in.',
+            '<code>pydantic-settings</code> (recommended) loads env vars into a typed Settings class—one place for config, defaults, and validation.',
+            '<code>DATABASE_URL</code> in the environment maps to <code>database_url</code> automatically (case-insensitive).',
+            '<code>CORS_ORIGINS</code> can be a placeholder now; a minimal Vite origin allowlist helps Week 2’s health fetch.',
+          ],
+          docs: [
+            ['Twelve-Factor App — Config', 'https://12factor.net/config'],
+            [
+              'FastAPI — Settings',
+              'https://fastapi.tiangolo.com/advanced/settings/',
+            ],
+            [
+              'Pydantic Settings',
+              'https://docs.pydantic.dev/latest/concepts/pydantic_settings/',
+            ],
+          ],
+          task: "You're going to pull configuration out of source code—committed .env.example, private .env, and a settings module the API can read without hard-coded secrets.",
+          instructions: [
+            {
+              title: 'Create .env.example with placeholders',
+              do: 'At the repo root, create <code>.env.example</code> with placeholders such as <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code>, <code>POSTGRES_DB</code>, <code>DATABASE_URL</code>, <code>API_HOST</code>, <code>API_PORT</code>, and optionally <code>CORS_ORIGINS</code>.',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              detail: 'Use safe demo placeholders (for example <code>changeme</code>)—never real production secrets.',
+              openExample: true,
+              example: {
+                title: 'Example .env.example keys',
+                lang: 'text',
+                code: 'POSTGRES_USER=postgres\nPOSTGRES_PASSWORD=changeme\nPOSTGRES_DB=task_tracker\nDATABASE_URL=postgresql+psycopg://postgres:changeme@localhost:5432/task_tracker\nAPI_HOST=0.0.0.0\nAPI_PORT=8000\nCORS_ORIGINS=http://localhost:5173',
+              },
+            },
+            {
+              title: 'Add a settings module',
+              do: 'Recommended: use pydantic-settings in <code>backend/app/core/config.py</code> so env vars load into a typed <code>Settings</code> class.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'A documented <code>os.getenv</code> approach is acceptable if your team prefers simpler code for now. DATABASE_URL in the environment maps to database_url automatically (case-insensitive).',
+              openExample: true,
+              example: {
+                title: 'Settings shape',
+                lang: 'python',
+                code: 'from pydantic_settings import BaseSettings\n\nclass Settings(BaseSettings):\n    database_url: str = "postgresql+psycopg://..."\n    api_port: int = 8000\n\n    class Config:\n        env_file = ".env"',
+              },
+            },
+            {
+              title: 'Create a local .env and verify Git ignore',
+              do: 'Copy <code>.env.example</code> → <code>.env</code>, fill in safe demo values, and confirm <code>.env</code> stays untracked with <code>git status</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Ignore rules for <code>.env</code> come from S1-01; <code>.env.example</code> must remain tracked.',
+            },
+            {
+              title: 'Document what the API reads today',
+              do: 'Note which variables the API actually reads in Sprint 1 versus placeholders reserved for later sprints.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'A short comment in <code>.env.example</code> or the README stub is enough.',
+            }
+          ],
+          stayInScope: [
+            'SQLAdmin credentials (SQLADMIN_*) belong in Sprint 2—omit them for now.',
+            'Leave JWT secrets for Sprint 2 so you can stay focused on the learning goal for this ticket.',
+            'Inside Compose (next tickets), the hostname for Postgres is usually the service name (db), not localhost.',
+          ],
+          hints: [
+            'Hard-coded database URLs break as soon as you move from laptop to Docker; keep all of that in env.',
+            'A minimal CORS_ORIGINS allowlist for http://localhost:5173 helps Week 2’s health fetch.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            '.env.example lists the placeholders above (or equivalent)',
+            'Backend loads settings from the environment (or documented getenv usage)',
+            'No real credentials are committed',
+          ],
+          paths: '.env.example, backend/app/core/config.py',
+          commit: 'Create a new Git commit with S1-06 in the message.',
+          quiz: [
+            {
+              question: 'Where should real database passwords live?',
+              choices: [
+                'Committed in .env.example',
+                'Hard-coded in main.py',
+                'In local .env (gitignored), with placeholders only in .env.example',
+                'In the React HomePage component',
+              ],
+              correctIndex: 2,
+              explain:
+                'Secrets stay in gitignored .env; .env.example only shows names and safe placeholders.',
+            },
+            {
+              question: 'What is a benefit of pydantic-settings?',
+              choices: [
+                'It replaces PostgreSQL',
+                'Typed config loaded from the environment in one place, with defaults/validation',
+                'It disables CORS forever',
+                'It builds the Vite frontend',
+              ],
+              correctIndex: 1,
+              explain:
+                'Settings centralize env reading instead of scattering os.getenv calls.',
+            },
+          ],
+        },
+        {
+          id: 'S1-07',
+          title: 'Docker Compose for db and api',
+          week: 1,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'L',
+          dependsOn: 'S1-04, S1-06',
+          newHereTitle: 'Docker, images, containers, and Compose',
+          newHere: [
+            '<strong>Docker</strong> packages an app and its runtime into an <strong>image</strong>. A running instance of an image is a <strong>container</strong>.',
+            '<strong>Docker Compose</strong> starts multiple containers from one compose file—perfect for API + database. One command replaces “open three terminals and hope ports match.”',
+            'Typical services: <code>db</code> (official PostgreSQL image) and <code>api</code> (built from backend/Dockerfile).',
+            'A <strong>Dockerfile</strong> is a recipe: base image, pip install, copy code, run Uvicorn.',
+            'Use a <strong>named volume</strong> for Postgres so data survives <code>docker compose down</code> (without -v).',
+            '<code>ports: ["8000:8000"]</code> means host port 8000 → container port 8000. Your browser talks to the host port.',
+          ],
+          docs: [
+            ['Docker Get Started', 'https://docs.docker.com/get-started/'],
+            ['Docker Compose overview', 'https://docs.docker.com/compose/'],
+            [
+              'Compose quickstart',
+              'https://docs.docker.com/compose/gettingstarted/',
+            ],
+            [
+              'Dockerfile reference',
+              'https://docs.docker.com/reference/dockerfile/',
+            ],
+            ['Official PostgreSQL image', 'https://hub.docker.com/_/postgres'],
+          ],
+          task: "You're going to learn one-command startup: Compose bringing up Postgres and the API together from docker-compose.yml and a backend Dockerfile.",
+          instructions: [
+            {
+              title: 'Define db and api in Compose',
+              do: 'Write a root <code>docker-compose.yml</code> with services <code>db</code> (official Postgres image) and <code>api</code> (build from <code>backend/Dockerfile</code>).',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'This single file is how classmates and classmates will start the stack later.',
+            },
+            {
+              title: 'Write backend/Dockerfile',
+              do: 'Create a simple Dockerfile: choose a Python base image, install <code>requirements.txt</code>, copy <code>app/</code>, and <code>CMD</code> Uvicorn on <code>0.0.0.0</code> port <code>8000</code>.',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              openExample: true,
+              example: {
+                title: 'Dockerfile sketch',
+                lang: 'dockerfile',
+                code: 'FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app ./app\nCMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]',
+              },
+            },
+            {
+              title: 'Pass environment into api',
+              do: 'Pass env vars into <code>api</code> from <code>.env</code> and/or Compose <code>environment</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Include <code>DATABASE_URL</code> now; finalize the hostname (<code>db</code> vs <code>localhost</code>) carefully in S1-08.',
+            },
+            {
+              title: 'Publish ports and add a named volume',
+              do: 'Map host ports (for example <code>5432</code> for Postgres and <code>8000</code> for the API).',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Attach a <strong>named volume</strong> to Postgres data so it survives <code>docker compose down</code> (without <code>-v</code>). ports: ["8000:8000"] means host port 8000 → container port 8000. Your browser talks to the host port.',
+            },
+            {
+              title: 'Bring the stack up',
+              do: 'From the repo root run <code>docker compose up --build</code> and confirm both containers stay up with <code>docker compose ps</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              openExample: true,
+              example: {
+                title: 'Start Compose',
+                lang: 'powershell',
+                code: 'docker compose up --build\n# in another terminal:\ndocker compose ps',
+              },
+            }
+          ],
+          stayInScope: [
+            'Leave the web frontend service for S1-12 so you can stay focused on the learning goal for this ticket.',
+            'Leave Alembic, seed, and SQLAdmin for Sprint 2 so you can stay focused on the learning goal for this ticket.',
+            'First builds can be slow (downloading base images)—that is normal.',
+          ],
+          hints: [
+            'Align POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB on db with whatever you put in DATABASE_URL.',
+            'Document published ports in a README stub if you have not finished S1-13 yet.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Compose defines db and api',
+            'API image/build is defined',
+            'docker compose up --build starts both without manual wiring',
+            'Published ports are documented in the README (or a stub you will finish in S1-13)',
+          ],
+          paths: 'docker-compose.yml, backend/Dockerfile',
+          commit: 'Create a new Git commit with S1-07 in the message.',
+          quiz: [
+            {
+              question:
+                'What is the difference between an image and a container?',
+              choices: [
+                'They are identical terms',
+                'An image is the packaged recipe/snapshot; a container is a running instance of that image',
+                'A container is only used for frontend apps',
+                'An image is your .env file',
+              ],
+              correctIndex: 1,
+              explain:
+                'Build/pull an image; start one or more containers from it.',
+            },
+            {
+              question: 'Why use Docker Compose here?',
+              choices: [
+                'To replace Git',
+                'To start multiple related services (db + api) from one file with one command',
+                'To write React components',
+                'To commit node_modules',
+              ],
+              correctIndex: 1,
+              explain:
+                'Compose coordinates multi-container apps like API + Postgres.',
+            },
+            {
+              question: 'Why give Postgres a named volume?',
+              choices: [
+                'So data can survive container restarts/downs without -v',
+                'So the API no longer needs a Dockerfile',
+                'So ports are optional',
+                'So .env can be committed safely',
+              ],
+              correctIndex: 0,
+              explain:
+                'Named volumes keep database files outside the short-lived container filesystem.',
+            },
+          ],
+        },
+        {
+          id: 'S1-08',
+          title: 'API reaches Postgres',
+          week: 1,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'M',
+          dependsOn: 'S1-07',
+          newHereTitle: 'Docker networking and localhost traps',
+          newHere: [
+            'Containers on the same Compose project share a private network. Each service is reachable by its <strong>service name</strong> as a hostname.',
+            'On your Windows host (local Uvicorn): reach Postgres at <code>localhost:5432</code>. Inside the <code>api</code> container: hostname <code>db</code>, port <code>5432</code>.',
+            '<strong>Classic bug:</strong> setting <code>DATABASE_URL=...@localhost:5432/...</code> inside the API container. There, localhost means the API container itself—not Postgres.',
+            'Use a Postgres healthcheck (<code>pg_isready</code>) and <code>depends_on</code> with <code>condition: service_healthy</code> so the API waits until Postgres accepts connections.',
+            'You do not need full ORM models yet—only a correct connection string and startup ordering.',
+          ],
+          docs: [
+            [
+              'Compose networking',
+              'https://docs.docker.com/compose/how-tos/networking/',
+            ],
+            [
+              'Control startup order',
+              'https://docs.docker.com/compose/how-tos/startup-order/',
+            ],
+            [
+              'Compose healthcheck',
+              'https://docs.docker.com/reference/compose-file/services/#healthcheck',
+            ],
+          ],
+          task: "You're going to learn the classic Docker networking lesson: inside Compose, Postgres is reached as db—not localhost—and the API should wait until Postgres is truly ready.",
+          instructions: [
+            {
+              title: 'Keep two different connection strings in mind',
+              do: 'In your root <code>.env</code> (for Uvicorn on Windows), keep a host-side <code>DATABASE_URL</code> that uses <code>localhost</code>.',
+              verify: 'Pause and confirm you did <strong>not</strong> switch that host URL to <code>@db:</code>—db only exists on the Compose network.',
+              detail: 'Local Uvicorn talks to published ports on your machine; Compose DNS is a separate world.',
+              openExample: true,
+              example: {
+                title: 'Host .env DATABASE_URL',
+                lang: 'text',
+                code: 'DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/task_tracker',
+              },
+            },
+            {
+              title: 'Point the API container at Postgres by service name',
+              do: 'In <code>docker-compose.yml</code>, under the api service environment, set <code>DATABASE_URL</code> so the host is <code>db</code>—the Compose service name, not localhost.',
+              verify: 'Pause and confirm the api override uses <code>@db:5432/</code>. That single hostname change is the idea this ticket is teaching.',
+              detail: 'Inside the api container, localhost would mean the API itself. db is how containers find each other on the Compose network.',
+              openExample: true,
+              example: {
+                title: 'api environment override',
+                lang: 'yaml',
+                code: 'api:\n  env_file: .env\n  environment:\n    # Override .env localhost: inside this container the Postgres hostname is db.\n    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}',
+              },
+              hint: 'If Postgres rejects the login, the hostname can be right while the username or database name still disagrees with the db service.',
+            },
+            {
+              title: 'Teach Compose when Postgres is actually ready',
+              do: 'Add a <code>pg_isready</code> healthcheck on <code>db</code> (use <code>$$</code> in Compose so the dollar sign reaches the container shell).',
+              verify: 'You should notice Compose can now report healthy vs still starting—not just “container exists.”',
+              detail: 'pg_isready ships with the official Postgres image and answers the readiness question students usually miss.',
+              openExample: true,
+              example: {
+                title: 'db healthcheck sketch',
+                lang: 'yaml',
+                code: 'db:\n  image: postgres:16\n  healthcheck:\n    test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]\n    interval: 5s\n    timeout: 5s\n    retries: 10\n    start_period: 10s',
+              },
+            },
+            {
+              title: 'Wait for healthy—not merely started',
+              do: 'Under <code>api</code>, use <code>depends_on</code> with <code>condition: service_healthy</code>.',
+              verify: 'Pause and check you did not settle for plain <code>depends_on: [db]</code>, which only waits for the process to start.',
+              openExample: true,
+              example: {
+                title: 'depends_on service_healthy',
+                lang: 'yaml',
+                code: 'api:\n  depends_on:\n    db:\n      condition: service_healthy',
+              },
+              hint: 'Plain depends_on is a classic trap—Postgres may still be booting.',
+            },
+            {
+              title: 'Recreate so the new wiring takes effect',
+              do: 'From the repo root, recreate the stack so the new env and healthcheck apply.',
+              verify: 'Watch <code>docker compose ps</code>: you want healthy <code>db</code> and a running <code>api</code> that is not restart-looping.',
+              openExample: true,
+              example: {
+                title: 'Recreate Compose',
+                lang: 'powershell',
+                code: 'docker compose down\ndocker compose up --build\ndocker compose ps',
+              },
+              hint: 'After env edits, <code>docker compose up -d --force-recreate api</code> helps pick up the new DATABASE_URL.',
+            },
+            {
+              title: 'Confirm /health still answers from your machine',
+              do: 'Open or curl <code>http://localhost:8000/health</code> from the host.',
+              verify: 'You should see HTTP 200 and JSON like <code>{ "status": "ok" }</code>—process liveness is enough for now.',
+              detail: 'A DB-aware /health/db check is stretch S1-S1 if you want to peek ahead later.',
+              openExample: true,
+              example: {
+                title: 'curl health from host',
+                lang: 'powershell',
+                code: 'curl http://localhost:8000/health',
+              },
+            },
+            {
+              title: 'Prove hostname db resolves inside api',
+              do: 'From another terminal, resolve <code>db</code> inside the <code>api</code> container.',
+              verify: 'You should get a Compose-network IP—not “name or service not known.”',
+              detail: 'If ping is missing from a slim Python image, the Python one-liner is enough.',
+              openExample: true,
+              example: {
+                title: "socket.gethostbyname('db')",
+                lang: 'powershell',
+                code: 'docker compose exec api python -c "import socket; print(socket.gethostbyname(\'db\'))"',
+              },
+            },
+            {
+              title: 'Catch the localhost trap (mentally or briefly)',
+              do: 'Remind yourself: forcing <code>@localhost</code> inside the api container would talk to the API itself, not Postgres—keep <code>@db:5432</code> before you commit.',
+              verify: 'Double-check the committed Compose override still teaches the db hostname lesson.',
+              hint: 'With SQLAlchemy 2 + psycopg 3, URLs usually start with postgresql+psycopg://—match what you listed in requirements.txt.',
+            },
+          ],
+          stayInScope: [
+            'Leave ORM engine/SessionLocal, models, and Alembic for Sprint 2 so this ticket stays about networking and readiness.',
+            'Leave a DB-aware health route for stretch S1-S1 unless you are peeking ahead for fun so you can stay focused on the learning goal for this ticket.',
+            'Keep local Uvicorn on localhost in .env—Compose overrides are for the container only.',
+          ],
+          hints: [],
+          codeBlocks: [],
+          acceptance: [
+            'Compose api service sets DATABASE_URL with hostname db (not localhost)',
+            'Root .env still uses localhost for host-side Uvicorn',
+            'db has a pg_isready healthcheck and shows as healthy in docker compose ps',
+            'api uses depends_on with condition: service_healthy (or equivalent reliable wait/retry)',
+            '/health returns 200 when the stack is up via Compose',
+            'From inside api, hostname db resolves',
+          ],
+          paths: 'docker-compose.yml, .env.example, backend/app/core/config.py',
+          commit: 'Create a new Git commit with S1-08 in the message.',
+          quiz: [
+            {
+              question:
+                'Inside the api container, which hostname should reach Postgres?',
+              choices: [
+                'localhost',
+                'db (the Compose service name)',
+                '127.0.0.1 only',
+                'vite',
+              ],
+              correctIndex: 1,
+              explain:
+                'On the Compose network, services resolve by service name. localhost inside api is the api container itself.',
+            },
+            {
+              question:
+                'Why prefer depends_on with condition: service_healthy?',
+              choices: [
+                'It installs npm packages',
+                'It waits until Postgres accepts connections, not merely until the container process started',
+                'It disables health endpoints',
+                'It commits .env automatically',
+              ],
+              correctIndex: 1,
+              explain:
+                'Plain depends_on is not enough—Postgres may still be booting.',
+            },
+            {
+              question:
+                'Your host .env for local Uvicorn should typically use which DB host?',
+              choices: ['db', 'localhost', 'api', 'web'],
+              correctIndex: 1,
+              explain:
+                'Host processes talk to published ports on localhost; Compose overrides hostname for the container.',
+            },
+          ],
+        },
+        {
+          id: 'S1-09',
+          title: 'Vite React TypeScript scaffold',
+          week: 2,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'M',
+          dependsOn: 'S1-01',
+          newHereTitle: 'React, TypeScript, Vite, and Node tooling',
+          newHere: [
+            '<strong>React</strong> builds UIs from components. Later sprints use it for Login, tasks, categories, charts, and more.',
+            '<strong>TypeScript</strong> adds static types to JavaScript and catches many bugs before the browser runs your code.',
+            '<strong>Vite</strong> is a frontend build tool and fast dev server with hot reload. The official react-ts template scaffolds React + TypeScript.',
+            '<strong>Node.js / npm:</strong> packages live in package.json; npm install fills node_modules/ (gitignored); npm run dev starts Vite.',
+          ],
+          docs: [
+            ['React — Learn', 'https://react.dev/learn'],
+            [
+              'TypeScript for the New Programmer',
+              'https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html',
+            ],
+            ['Vite — Getting Started', 'https://vite.dev/guide/'],
+            [
+              'npm package.json',
+              'https://docs.npmjs.com/cli/v10/configuring-npm/package-json',
+            ],
+          ],
+          task: "You're going to scaffold the React + TypeScript frontend under frontend/ and confirm the Vite dev server actually boots.",
+          instructions: [
+            {
+              title: 'Scaffold with the official Vite React-TS template',
+              do: 'Create the app under <code>frontend/</code> using Vite’s React + TypeScript template.',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              detail: 'Command spelling can vary slightly by npm/create-vite version—use the React + TypeScript template.',
+              openExample: true,
+              example: {
+                title: 'create-vite command',
+                lang: 'bash',
+                code: 'npm create vite@latest frontend -- --template react-ts',
+              },
+            },
+            {
+              title: 'Install dependencies and start the dev server',
+              do: 'Run <code>npm install</code>, then <code>npm run dev</code>, and open the printed localhost URL (often <code>http://localhost:5173</code>).',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Confirm the default Vite page loads before you customize it in later tickets.',
+            },
+            {
+              title: 'Commit tooling files, not node_modules',
+              do: 'Commit <code>package.json</code>, the lockfile (<code>package-lock.json</code> / etc.), and TS/Vite config such as <code>vite.config.ts</code> and <code>tsconfig.json</code>.',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              detail: 'Do <strong>not</strong> commit <code>node_modules/</code>—it is reinstallable and should stay gitignored from S1-01.',
+            }
+          ],
+          stayInScope: [
+            'Leave React Router wiring for S1-10 so you can stay focused on the learning goal for this ticket.',
+            'Leave Login, tasks, categories, and charts for later sprints so you can stay focused on the learning goal for this ticket.',
+            'Choose npm vs pnpm vs yarn and stick to one lockfile.',
+          ],
+          hints: [
+            'If frontend/ already had a placeholder README, replace or merge carefully.',
+            'Stick to one package manager so the lockfile stays consistent for the whole team.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'frontend/ is a working Vite + React + TS project',
+            'Install and dev scripts succeed',
+            'TypeScript is enabled (not a plain JS-only scaffold)',
+          ],
+          paths: 'frontend/package.json, vite.config.ts, tsconfig.json',
+          commit: 'Create a new Git commit with S1-09 in the message.',
+          quiz: [
+            {
+              question: 'What does Vite provide in this sprint?',
+              choices: [
+                'The PostgreSQL server',
+                'A fast frontend build tool and dev server with hot reload',
+                'JWT authentication',
+                'Alembic migrations',
+              ],
+              correctIndex: 1,
+              explain:
+                'Vite scaffolds and serves the React + TS app during development.',
+            },
+            {
+              question: 'Should node_modules be committed?',
+              choices: [
+                'Yes, always',
+                'No — it is reinstallable and should be gitignored',
+                'Only on Windows',
+                'Only the React package',
+              ],
+              correctIndex: 1,
+              explain:
+                'Commit package.json and the lockfile; reinstall with npm install.',
+            },
+          ],
+        },
+        {
+          id: 'S1-10',
+          title: 'Router and placeholder home',
+          week: 2,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'S',
+          dependsOn: 'S1-09',
+          newHereTitle: 'client-side routing (React Router)',
+          newHere: [
+            'A <strong>Single Page Application (SPA)</strong> does not load a new HTML document for every screen. React Router swaps components when the URL changes.',
+            'Benefits: later sprints add pages without reinventing navigation; you can protect routes later; URLs stay shareable and bookmarkable.',
+          ],
+          docs: [
+            [
+              'React Router — Routing',
+              'https://reactrouter.com/start/library/routing',
+            ],
+            [
+              'React Router — Installation',
+              'https://reactrouter.com/start/library/installation',
+            ],
+            [
+              'MDN — SPAs',
+              'https://developer.mozilla.org/en-US/docs/Glossary/SPA',
+            ],
+          ],
+          task: "You're going to replace the Vite counter demo with real navigation: React Router and a home page that names Task Progress Tracker.",
+          instructions: [
+            {
+              title: 'Install and wrap with BrowserRouter',
+              do: 'Install <code>react-router-dom</code>.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Wrap your app with <code>BrowserRouter</code> in <code>frontend/src/main.tsx</code> or <code>App.tsx</code> so client-side routes can take over navigation.',
+            },
+            {
+              title: 'Create a HomePage placeholder',
+              do: 'Add <code>frontend/src/pages/HomePage.tsx</code> that shows the app name <strong>Task Progress Tracker</strong> and short “Sprint 1 placeholder” text.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'A <code>pages/</code> folder scales better than dumping every screen in <code>App.tsx</code>.',
+            },
+            {
+              title: 'Add the / route and retire the counter demo',
+              do: 'Add a <code>Route</code> for <code>/</code> that renders <code>HomePage</code>.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Replace or wrap the default Vite counter so it is not left as the only screen.',
+              openExample: true,
+              example: {
+                title: 'Basic React Router shape',
+                lang: 'tsx',
+                code: '<BrowserRouter>\n  <Routes>\n    <Route path="/" element={<HomePage />} />\n  </Routes>\n</BrowserRouter>',
+              },
+            }
+          ],
+          stayInScope: [
+            'Leave Login, protected layouts, and task pages for Sprint 2–3 so you can stay focused on the learning goal for this ticket.',
+            'Keep routing in App.tsx or a small routes.tsx—you will expand it later.',
+          ],
+          hints: [
+            'A pages/ folder scales better than dumping everything in App.tsx.',
+            'Later sprints will add /login, /tasks, and more routes without reinventing navigation.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'React Router is installed and wired',
+            'Home route renders a simple placeholder that names Task Progress Tracker',
+            'Default Vite counter is not left as the only screen',
+          ],
+          paths: 'frontend/src/main.tsx, App.tsx, pages/HomePage.tsx',
+          commit: 'Create a new Git commit with S1-10 in the message.',
+          quiz: [
+            {
+              question: 'What does React Router primarily do in an SPA?',
+              choices: [
+                'Connect directly to Postgres',
+                'Swap React components when the URL changes without full page reloads',
+                'Build Docker images',
+                'Replace FastAPI',
+              ],
+              correctIndex: 1,
+              explain:
+                'Client-side routing keeps the app on one HTML shell while changing views.',
+            },
+            {
+              question: 'For Sprint 1, the home route should show…',
+              choices: [
+                'Only the default Vite counter forever',
+                'A placeholder that names Task Progress Tracker',
+                'SQLAdmin',
+                'JWT login only',
+              ],
+              correctIndex: 1,
+              explain:
+                'Replace the counter demo with a named product placeholder.',
+            },
+          ],
+        },
+        {
+          id: 'S1-11',
+          title: 'API base URL and health indicator',
+          week: 2,
+          priority: 'Should',
+          type: 'feature',
+          estimate: 'M',
+          dependsOn: 'S1-03, S1-10',
+          newHereTitle:
+            'browser calls to your API, Vite env, and CORS (preview)',
+          newHere: [
+            'Your React app runs in the <strong>browser</strong>. It talks to FastAPI with fetch to an absolute URL like <code>http://localhost:8000/health</code>.',
+            'Vite only exposes env vars prefixed with <code>VITE_</code> to client code via <code>import.meta.env.VITE_API_BASE_URL</code>.',
+            '<strong>CORS (preview):</strong> browsers block cross-origin requests unless the API sends permission headers. Prefer a minimal allowlist for the Vite origin so the health indicator works.',
+            'The browser always uses a URL reachable from your machine (often localhost:8000). Container hostnames like <code>db</code> are not what the browser should call.',
+          ],
+          docs: [
+            [
+              'Vite — Env variables',
+              'https://vite.dev/guide/env-and-mode.html',
+            ],
+            [
+              'Fetch API (MDN)',
+              'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch',
+            ],
+            [
+              'CORS (MDN)',
+              'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS',
+            ],
+            ['FastAPI — CORS', 'https://fastapi.tiangolo.com/tutorial/cors/'],
+          ],
+          task: "You're going to prove the browser can talk to your API—shared base URL, a health indicator on the home page, and just enough CORS to unblock the demo.",
+          instructions: [
+            {
+              title: 'Document VITE_API_BASE_URL',
+              do: 'Add <code>VITE_API_BASE_URL</code> to <code>frontend/.env.example</code> and a local <code>frontend/.env</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Typical local value: <code>http://localhost:8000</code>. Vite only exposes env vars prefixed with <code>VITE_</code> to browser code.',
+              openExample: true,
+              example: {
+                title: 'frontend/.env.example',
+                lang: 'text',
+                code: 'VITE_API_BASE_URL=http://localhost:8000',
+              },
+            },
+            {
+              title: 'Create a shared API client module',
+              do: 'Add <code>frontend/src/api/client.ts</code> that reads <code>import.meta.env.VITE_API_BASE_URL</code> and prefixes requests.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'One client module now will serve Login and task pages later—avoid hard-coding the base URL in every component.',
+              openExample: true,
+              example: {
+                title: 'client.ts sketch',
+                lang: 'ts',
+                code: 'const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";\n\nexport async function getHealth() {\n  const res = await fetch(`${baseUrl}/health`);\n  if (!res.ok) throw new Error(`Health failed: ${res.status}`);\n  return res.json();\n}',
+              },
+            },
+            {
+              title: 'Show a health indicator on the home page',
+              do: 'On <code>HomePage</code>, call <code>GET /health</code> and show OK / failed (for example a green badge when the API answers).',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Showing the configured base URL on the page during Sprint 1 helps demos and debugging.',
+            },
+            {
+              title: 'Unblock the browser with minimal CORS',
+              do: 'If the browser blocks the call, add a <strong>minimal</strong> CORS allowlist on the API for the Vite origin (for example <code>http://localhost:5173</code>).',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Sprint 2 hardens CORS further for authenticated calls. If CORS still fails, document it clearly—but aim to unblock the demo. The browser always uses a host-reachable URL (often localhost:8000). Do not point VITE_API_BASE_URL at Compose hostnames like api or db.',
+            }
+          ],
+          stayInScope: [
+            'Leave JWT headers and login forms for Sprint 2 so you can stay focused on the learning goal for this ticket.',
+            'For now, skip use Compose service names (api, db) as the browser’s API URL.',
+          ],
+          hints: [
+            'Prefer one shared client module over copy-pasting fetch URLs.',
+            'Showing the configured base URL on the page during Sprint 1 helps demos and debugging.',
+            'CORS errors appear in the browser console—check Network + Console before changing Compose.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'API base URL is documented in an env example',
+            'Frontend can call GET /health using that base URL (or documents a CORS blocker clearly)',
+            'Home page shows health success/failure, or a clear temporary note plus a ready fetch helper',
+          ],
+          paths: 'frontend/.env.example, src/api/client.ts, pages/HomePage.tsx',
+          commit: 'Create a new Git commit with S1-11 in the message.',
+          quiz: [
+            {
+              question: 'Which env var name can Vite expose to browser code?',
+              choices: [
+                'DATABASE_URL',
+                'VITE_API_BASE_URL',
+                'POSTGRES_PASSWORD',
+                'SECRET_KEY without any prefix',
+              ],
+              correctIndex: 1,
+              explain:
+                'Only VITE_-prefixed variables are exposed to client bundles.',
+            },
+            {
+              question:
+                'From the browser, which API base URL is appropriate when the API is published on the host?',
+              choices: [
+                'http://db:5432',
+                'http://localhost:8000',
+                'postgres://api',
+                'file:///backend',
+              ],
+              correctIndex: 1,
+              explain:
+                'The browser uses host-reachable URLs, not Compose-internal DNS names like db.',
+            },
+            {
+              question: 'Why might a browser block a frontend call to the API?',
+              choices: [
+                'CORS — different origins need API permission headers',
+                'Because React Router is installed',
+                'Because .gitignore exists',
+                'Because Uvicorn cannot serve JSON',
+              ],
+              correctIndex: 0,
+              explain:
+                'Cross-origin browser requests require CORS allowlisting on the API.',
+            },
+          ],
+        },
+        {
+          id: 'S1-12',
+          title: 'Web service in Compose',
+          week: 2,
+          priority: 'Must',
+          type: 'feature',
+          estimate: 'M',
+          dependsOn: 'S1-07, S1-09',
+          newHereTitle: 'frontend as a Compose service',
+          newHere: [
+            'Adding a <code>web</code> service means Compose also starts the frontend—so <code>docker compose up</code> brings up db + api + web together.',
+            'Two common approaches: Vite <strong>dev server</strong> in Docker (hot reload, simple for class) or <strong>build</strong> static files + nginx (closer to production).',
+            'For learning, the Vite dev server in Compose is usually enough—pick one approach and document it.',
+            'Bind mounts can enable live edit; node_modules is often kept in an anonymous volume so host/container installs do not clash.',
+          ],
+          docs: [
+            [
+              'Compose volumes / bind mounts',
+              'https://docs.docker.com/compose/how-tos/use-volumes/',
+            ],
+            [
+              'Vite — Deploying a static site',
+              'https://vite.dev/guide/static-deploy.html',
+            ],
+            ['Official nginx image', 'https://hub.docker.com/_/nginx'],
+          ],
+          task: "You're going to add the frontend to Compose so one docker compose up starts db, api, and web—and you document the URL a classmate should open.",
+          instructions: [
+            {
+              title: 'Add a web service to Compose',
+              do: 'Extend <code>docker-compose.yml</code> with a <code>web</code> service.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Pick one approach and document it: Vite <strong>dev server</strong> in Docker (hot reload, simple for class) or build static files + <strong>nginx</strong> (closer to production). For learning, the Vite dev server is usually enough. Bind mounts can enable live edit; keep node_modules in an anonymous volume so host/container installs do not clash.',
+              openExample: true,
+              example: {
+                title: 'web service sketch (Vite dev)',
+                lang: 'yaml',
+                code: 'web:\n  build: ./frontend\n  ports:\n    - "5173:5173"\n  environment:\n    VITE_API_BASE_URL: http://localhost:8000\n  volumes:\n    - ./frontend:/app\n    - /app/node_modules',
+              },
+            },
+            {
+              title: 'Publish the frontend port',
+              do: 'Publish the frontend port (for example <code>5173</code> for Vite or <code>80</code> for nginx) and write the exact browser URL into your README notes.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            },
+            {
+              title: 'Keep the browser-facing API URL',
+              do: 'Ensure <code>VITE_API_BASE_URL</code> still points at a URL the <strong>browser</strong> can reach—typically <code>http://localhost:8000</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Do not switch it to Compose-internal names like <code>api</code>.',
+            },
+            {
+              title: 'Verify the full stack',
+              do: 'Run <code>docker compose up --build</code> and confirm <code>db</code>, <code>api</code>, and <code>web</code> start.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Open the documented frontend URL and confirm the UI loads.',
+            }
+          ],
+          stayInScope: [
+            'Leave production hardening and CI for optional Sprint 6 (or stretch tickets) so you can stay focused on the learning goal for this ticket.',
+            'If the UI loads but API calls fail, finish S1-11 rather than adding extra services.',
+          ],
+          hints: [
+            'On OneDrive-synced folders, Docker file watching can be flaky—see root README troubleshooting if builds misbehave.',
+            'If health fetch fails after web is up, re-check CORS and VITE_API_BASE_URL from S1-11.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Compose includes web',
+            'Browser can open the documented frontend URL',
+            'Compose starts db, api, and web',
+          ],
+          paths: 'docker-compose.yml, frontend/Dockerfile (if needed)',
+          commit: 'Create a new Git commit with S1-12 in the message.',
+          quiz: [
+            {
+              question: 'What does adding a web Compose service achieve?',
+              choices: [
+                'It replaces the need for a README',
+                'One compose up can start db + api + frontend together',
+                'It removes the need for VITE_API_BASE_URL',
+                'It commits secrets safely',
+              ],
+              correctIndex: 1,
+              explain:
+                'web joins the stack so classmates do not juggle three undocumented terminals.',
+            },
+            {
+              question:
+                'Should VITE_API_BASE_URL use the Compose hostname api for browser calls?',
+              choices: [
+                'Yes — browsers resolve Compose DNS',
+                'No — the browser needs a host-reachable URL such as http://localhost:8000',
+                'Only when using nginx',
+                'Only on macOS',
+              ],
+              correctIndex: 1,
+              explain:
+                'Browsers are outside the Compose network DNS for service names in typical local setups.',
+            },
+          ],
+        },
+        {
+          id: 'S1-13',
+          title: 'Root README',
+          week: 2,
+          priority: 'Must',
+          type: 'docs',
+          estimate: 'M',
+          dependsOn: 'S1-07, S1-12',
+          newHereTitle: 'README as the product entrypoint',
+          newHere: [
+            'A good <strong>README</strong> is the runbook for humans. It should answer: What is this? What must I install? Exact start commands? Which URLs? What if it fails?',
+            'Treat the README as part of the demo. If a classmate cannot start the app from it alone, the sprint is not done.',
+          ],
+          docs: [
+            [
+              'About READMEs (GitHub Docs)',
+              'https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes',
+            ],
+            ['Make a README', 'https://www.makeareadme.com/'],
+            [
+              'Awesome README',
+              'https://github.com/matiassingers/awesome-readme',
+            ],
+          ],
+          task: "You're going to write the human runbook: a README that names Task Progress Tracker and lets a classmate start the Sprint 1 demo from a clean clone.",
+          instructions: [
+            {
+              title: 'List prerequisites',
+              do: 'In root <code>README.md</code>, list what a classmate must install first (Docker at minimum; Node/Python if you also document non-Compose workflows).',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Name the product <strong>Task Progress Tracker</strong> near the top.',
+            },
+            {
+              title: 'Document the exact start path',
+              do: 'Write copy-pasteable steps: copy <code>.env.example</code> → <code>.env</code>, then <code>docker compose up --build</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'List URLs for the API, <code>/docs</code>, <code>/health</code>, and the frontend (for example <code>http://localhost:5173</code>). Prefer a small table of services → URLs over a long paragraph. Keep commands copy-pasteable for Windows PowerShell.',
+              openExample: true,
+              example: {
+                title: 'Service → URL table sketch',
+                lang: 'text',
+                code: 'API          http://localhost:8000\nOpenAPI      http://localhost:8000/docs\nHealth       http://localhost:8000/health\nFrontend     http://localhost:5173',
+              },
+            },
+            {
+              title: 'Add short troubleshooting',
+              do: 'Cover common failures: port already in use, Postgres not ready yet, forgotten <code>.env</code>, and (if relevant) OneDrive/Docker file-watch flakiness.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            },
+            {
+              title: 'Link the sprint index',
+              do: 'Link to <code>docs/task-tracker/sprints/README.md</code> so readers can find the ticket backlog from the runbook.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            }
+          ],
+          stayInScope: [
+            'Keep the README scoped to Sprint 1: Compose + health + frontend is enough.',
+            'Leave /admin, JWT auth, tasks, and categories for Sprint 2 docs (a “coming next” note is fine) so you can stay focused on the learning goal for this ticket.',
+          ],
+          hints: [
+            'Note macOS/Linux differences only if your team needs them.',
+            'Treat the README as part of the demo: if a classmate cannot start from it alone, Sprint 1 is not done.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Prerequisites listed',
+            'Env + Compose + URL steps are clear',
+            'Troubleshooting hints included',
+            'Link to the sprint index under docs/task-tracker/sprints/',
+            'README does not treat SQLAdmin / JWT as Sprint 1 Must requirements',
+          ],
+          paths: 'README.md',
+          commit: 'Create a new Git commit with S1-13 in the message.',
+          quiz: [
+            {
+              question: 'What is the README’s job for Sprint 1?',
+              choices: [
+                'Marketing slogans only',
+                'A runbook so a classmate can start the demo from a clean clone',
+                'Storing production passwords',
+                'Replacing docker-compose.yml',
+              ],
+              correctIndex: 1,
+              explain:
+                'If someone cannot start from the README alone, the sprint demo is incomplete.',
+            },
+            {
+              question:
+                'Which topics should Sprint 1 README treat as Must requirements?',
+              choices: [
+                'SQLAdmin and JWT login flows',
+                'Compose + health + frontend start path',
+                'AI insights and charts',
+                'Kubernetes cluster setup',
+              ],
+              correctIndex: 1,
+              explain:
+                'Keep the runbook scoped to Sprint 1 deliverables; later features wait.',
+            },
+          ],
+        },
+        {
+          id: 'S1-S1',
+          title: 'DB-aware health',
+          week: 'stretch',
+          priority: 'Stretch',
+          type: 'feature',
+          estimate: 'S',
+          dependsOn: 'S1-03, S1-08',
+          newHereTitle: 'liveness vs readiness (lightly)',
+          newHere: [
+            '<code>/health</code> often means “process is up” (<strong>liveness</strong>). <code>/health/db</code> asks “can we reach Postgres?” (closer to <strong>readiness</strong>).',
+            'Showing both helps demos: API up but DB down is a different failure mode.',
+          ],
+          docs: [
+            [
+              'Kubernetes probes',
+              'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+            ],
+            [
+              'SQLAlchemy connections',
+              'https://docs.sqlalchemy.org/en/20/core/connections.html',
+            ],
+            [
+              'psycopg 3 basic usage',
+              'https://www.psycopg.org/psycopg3/docs/basic/usage.html',
+            ],
+          ],
+          task: 'Optional stretch: teach readiness vs liveness by pinging Postgres from a repository and reporting connected / not connected without crashing the API.',
+          instructions: [
+            {
+              title: 'Put the ping in a repository',
+              do: 'Add <code>backend/app/repositories/health.py</code> with a <code>text("SELECT 1")</code> (or equivalent) Postgres ping.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Persistence concerns belong here so the router stays thin.',
+              openExample: true,
+              example: {
+                title: 'Ping sketch',
+                lang: 'python',
+                code: 'from sqlalchemy import text\n\ndef ping_db(session) -> bool:\n    session.execute(text("SELECT 1"))\n    return True',
+              },
+            },
+            {
+              title: 'Orchestrate in the service layer',
+              do: 'Call the repository from <code>backend/app/services/health.py</code>.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+              detail: 'Keep FastAPI imports out of the service and repository modules.',
+            },
+            {
+              title: 'Expose connected / not connected over HTTP',
+              do: 'Extend <code>/health</code> or add <code>/health/db</code> in <code>backend/app/api/health.py</code> so demos can distinguish API-up vs DB-down.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+            },
+            {
+              title: 'Add stretch-only DB packages if needed',
+              do: 'You may add <code>sqlalchemy</code> + <code>psycopg</code> to <code>requirements.txt</code> for this stretch only.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            },
+            {
+              title: 'Verify both failure modes',
+              do: 'With DB up → report connected. Stop Postgres → return a clear not-connected / 503-style signal without crashing the worker.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            }
+          ],
+          stayInScope: [
+            'Leave full ORM models, Alembic, seed, and SQLAdmin for Sprint 2 so you can stay focused on the learning goal for this ticket.',
+            'Leave JWT, tasks, and categories for later sprints so you can stay focused on the learning goal for this ticket.',
+          ],
+          hints: [
+            'A failed ping should not take down the Uvicorn worker—catch the error and report status.',
+            'Liveness (/health) vs readiness-style (/health/db) is the teaching point—keep both distinguishable.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Endpoint reports whether Postgres is reachable',
+            'Ping lives in repositories/; router stays thin',
+            'API process stays up when the database is down',
+          ],
+          paths: 'api/services/repositories/schemas health modules',
+          commit: 'Create a new Git commit with S1-S1 in the message.',
+          quiz: [
+            {
+              question:
+                'How does readiness-style /health/db differ from basic liveness /health?',
+              choices: [
+                'It only checks that the Python process started',
+                'It also checks whether Postgres can be reached',
+                'It authenticates users',
+                'It builds the frontend',
+              ],
+              correctIndex: 1,
+              explain:
+                'Liveness = process up; readiness-style checks ask if dependencies like the DB are reachable.',
+            },
+            {
+              question: 'Where should the SELECT 1 ping live?',
+              choices: [
+                'In a React component',
+                'In repositories/, with a thin router',
+                'In .gitignore',
+                'Only in the README',
+              ],
+              correctIndex: 1,
+              explain:
+                'Persistence concerns belong in repositories; routers stay thin.',
+            },
+          ],
+        },
+        {
+          id: 'S1-S2',
+          title: 'Multi-stage API image',
+          week: 'stretch',
+          priority: 'Stretch',
+          type: 'chore',
+          estimate: 'M',
+          dependsOn: 'S1-07',
+          newHereTitle: 'multi-stage builds',
+          newHere: [
+            'A <strong>multi-stage Dockerfile</strong> uses one stage to install/build and a smaller final stage to run. That shrinks images and keeps compilers/caches out of production layers.',
+          ],
+          docs: [
+            [
+              'Multi-stage builds',
+              'https://docs.docker.com/build/building/multi-stage/',
+            ],
+            [
+              'Dockerfile best practices',
+              'https://docs.docker.com/build/building/best-practices/',
+            ],
+          ],
+          task: 'Optional stretch: shrink the API image with a multi-stage Dockerfile while Compose still serves /health the same way.',
+          instructions: [
+            {
+              title: 'Add a builder stage',
+              do: 'Update <code>backend/Dockerfile</code> with a builder stage that <code>pip install</code>s into a virtualenv (or equivalent install layer).',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              openExample: true,
+              example: {
+                title: 'Two-stage sketch',
+                lang: 'dockerfile',
+                code: 'FROM python:3.12-slim AS builder\nWORKDIR /build\nCOPY requirements.txt .\nRUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt\n\nFROM python:3.12-slim\nCOPY --from=builder /opt/venv /opt/venv\nENV PATH="/opt/venv/bin:$PATH"\nWORKDIR /app\nCOPY app ./app\nCMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]',
+              },
+            },
+            {
+              title: 'Copy only what runtime needs',
+              do: 'In the final slim stage, copy only the venv + app—not the full build toolchain or caches.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            },
+            {
+              title: 'Confirm Compose still serves /health',
+              do: 'Run <code>docker compose up --build</code> and verify <code>/health</code> still answers from the host.',
+              verify: 'Pause and look for the expected result—UI, command output, or file change—before moving on.',
+            }
+          ],
+          stayInScope: [
+            'Leave production cloud deploy notes for optional Sprint 6 so you can stay focused on the learning goal for this ticket.',
+            'Leave the frontend image as you already chose in S1-12 so you can stay focused on the learning goal for this ticket.',
+          ],
+          hints: [
+            'A .dockerignore (venv, __pycache__, .git) keeps builds faster.',
+            'The goal is a smaller runtime image, not a different API contract.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Dockerfile has at least two stages',
+            'Runtime image does not include the full build toolchain',
+            'docker compose up --build still serves /health',
+          ],
+          paths: 'backend/Dockerfile, backend/.dockerignore',
+          commit: 'Create a new Git commit with S1-S2 in the message.',
+          quiz: [
+            {
+              question: 'What is the main goal of a multi-stage Docker build?',
+              choices: [
+                'To commit secrets into the image',
+                'To keep a smaller runtime image by separating build/install from the final run stage',
+                'To remove the need for Compose',
+                'To replace requirements.txt',
+              ],
+              correctIndex: 1,
+              explain: 'Builder stages can be discarded; runtime stays lean.',
+            },
+          ],
+        },
+        {
+          id: 'S1-S3',
+          title: 'Smoke CI',
+          week: 'stretch',
+          priority: 'Stretch',
+          type: 'chore',
+          estimate: 'M',
+          dependsOn: 'S1-04',
+          newHereTitle: 'continuous integration (smoke level)',
+          newHere: [
+            '<strong>CI</strong> runs automated checks on every push/PR. A minimal smoke job installs backend deps and imports <code>app.main:app</code> so a broken import fails before demo day.',
+          ],
+          docs: [
+            [
+              'Understanding GitHub Actions',
+              'https://docs.github.com/en/actions/get-started/understand-github-actions',
+            ],
+            [
+              'GitHub Actions quickstart',
+              'https://docs.github.com/en/actions/writing-workflows/quickstart',
+            ],
+            [
+              'Building and testing Python',
+              'https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python',
+            ],
+          ],
+          task: 'Optional stretch: add a tiny smoke CI job that installs backend deps and imports the app so broken imports fail before demo day.',
+          instructions: [
+            {
+              title: 'Add a workflow that checks out the repo',
+              do: 'Create <code>.github/workflows/smoke.yml</code> (or equivalent) that checks out the repository on each push/PR.',
+              verify: 'Pause and confirm what you just changed looks right before moving on.',
+              openExample: true,
+              example: {
+                title: 'Minimal GitHub Actions sketch',
+                lang: 'yaml',
+                code: 'name: smoke\non:\n  push:\n  pull_request:\njobs:\n  backend-import:\n    runs-on: ubuntu-latest\n    defaults:\n      run:\n        working-directory: backend\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: "3.12"\n      - run: pip install -r requirements.txt\n      - run: python -c "from app.main import app"',
+              },
+            },
+            {
+              title: 'Install deps and import the app',
+              do: 'Install <code>backend/requirements.txt</code> and import <code>app.main:app</code> so a broken import fails the job before demo day.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+              detail: 'Set the working directory to backend/ so app.main imports cleanly.',
+            },
+            {
+              title: 'Document the smoke job',
+              do: 'Mention the workflow in the README (one line is enough) so classmates know CI exists.',
+              verify: 'Pause and check your change is in place, then continue when it makes sense.',
+            }
+          ],
+          stayInScope: [
+            'Leave a full API/UI harness for optional Sprint 6 so you can stay focused on the learning goal for this ticket.',
+            'For now, skip require Docker-in-CI unless you already have it working locally.',
+          ],
+          hints: [
+            'Set the working directory to backend/ so app.main imports cleanly.',
+            'Keep this a smoke check—import/install failures only, not a full test suite.',
+          ],
+          codeBlocks: [],
+          acceptance: [
+            'Workflow file exists and runs on push/PR',
+            'A broken import fails the job',
+            'Job is documented in the README (one line is enough)',
+          ],
+          paths: '.github/workflows/smoke.yml',
+          commit: 'Create a new Git commit with S1-S3 in the message.',
+          quiz: [
+            {
+              question: 'What should a Sprint 1 smoke CI job catch?',
+              choices: [
+                'Broken imports that prevent the app from loading',
+                'Every possible UI visual regression',
+                'Production billing errors',
+                'Student quiz answers',
+              ],
+              correctIndex: 0,
+              explain:
+                'Smoke CI is a thin safety net—import/install failures before demo day.',
+            },
+            {
+              question:
+                'Where should the workflow typically set its working directory for this project?',
+              choices: ['frontend/', 'backend/', 'docs/ only', 'node_modules/'],
+              correctIndex: 1,
+              explain:
+                'Importing app.main:app expects the backend package layout.',
+            },
+          ],
+        },
+      ];
+
+      /* ---- state ---- */
+      function defaultState() {
+        return {
+          filter: 'all',
+          currentId: null,
+          showIntro: true,
+          stepChecks: {},
+          done: {},
+          acceptance: {},
+          quizAnswers: {},
+          quizSubmitted: {},
+          softWarnAck: {},
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return { ...defaultState(), ...JSON.parse(raw) };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      let state = loadState();
+
+      function ticketById(id) {
+        return SPRINT.tickets.find((t) => t.id === id);
+      }
+
+      function matchesFilter(t, filter) {
+        if (filter === 'all') return true;
+        if (filter === 'stretch')
+          return t.priority === 'Stretch' || t.week === 'stretch';
+        return String(t.week) === String(filter);
+      }
+
+      function quizStatus(ticketId) {
+        const t = ticketById(ticketId);
+        if (!t || !t.quiz.length) return 'none';
+        const answers = state.quizAnswers[ticketId] || [];
+        const submitted = !!state.quizSubmitted[ticketId];
+        const answeredCount = answers.filter(
+          (a) => a !== null && a !== undefined,
+        ).length;
+        if (!submitted && answeredCount === 0) return 'unseen';
+        if (!submitted) return 'partial';
+        const allCorrect = t.quiz.every(
+          (q, i) => answers[i] === q.correctIndex,
+        );
+        const anyAnswered = answeredCount > 0;
+        if (!anyAnswered) return 'unseen';
+        if (allCorrect && answeredCount === t.quiz.length) return 'passed';
+        return 'failed';
+      }
+
+      function quizBlocksDone(ticketId) {
+        const status = quizStatus(ticketId);
+        return status === 'passed' || status === 'none';
+      }
+
+      /* ---- render helpers ---- */
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /** Escape plain text, then wrap common path/filename tokens in <code>. */
+      function highlightPaths(str) {
+        let out = esc(str);
+        // Backtick spans first (author markup in plain fields)
+        out = out.replace(/`([^`]+)`/g, (_, inner) => `<code>${inner}</code>`);
+
+        const patterns = [
+          /\b(backend\/(?:app\/)?(?:[\w.-]+\/)*[\w.-]+(?:\.[\w]+)?\/?)/g,
+          /\b(frontend\/(?:src\/)?(?:[\w.-]+\/)*[\w.-]+(?:\.[\w]+)?\/?)/g,
+          /\b(docs\/(?:[\w.-]+\/)*[\w.-]+(?:\.[\w]+)?\/?)/g,
+          /\b(docker-compose\.ya?ml)\b/g,
+          /\b(\.env(?:\.example)?)\b/g,
+          /\b(\.gitignore)\b/g,
+          /\b(\.dockerignore)\b/g,
+          /\b(requirements\.txt)\b/g,
+          /\b(package(?:-lock)?\.json)\b/g,
+          /\b(Dockerfile)\b/g,
+          /\b(README\.md)\b/g,
+          /\b(vite\.config\.ts)\b/g,
+          /\b(tsconfig\.json)\b/g,
+          /\b(HomePage\.tsx)\b/g,
+          /\b(client\.ts)\b/g,
+          /\b(main\.py)\b/g,
+          /\b(main\.tsx)\b/g,
+          /\b(App\.tsx)\b/g,
+          /\b(config\.py)\b/g,
+          /\b(\.github\/workflows\/[\w.-]+\.ya?ml)\b/g,
+          /\b(GET\s+\/health(?:\/db)?)\b/g,
+          /\b(\/health(?:\/db)?)\b/g,
+          /\b(\/docs)\b/g,
+          /\b(VITE_API_BASE_URL)\b/g,
+          /\b(DATABASE_URL)\b/g,
+          /\b(POSTGRES_(?:USER|PASSWORD|DB))\b/g,
+          /\b(CORS_ORIGINS)\b/g,
+          /\b(app\.main:app)\b/g,
+          /\b(node_modules\/?)\b/g,
+          /\b(\.venv\/?)\b/g,
+        ];
+
+        const covered = [];
+        const reCode = /<code>[\s\S]*?<\/code>/g;
+        let cm;
+        while ((cm = reCode.exec(out)) !== null) {
+          covered.push([cm.index, cm.index + cm[0].length]);
+        }
+
+        const isCovered = (start, end) =>
+          covered.some(([a, b]) => start < b && end > a);
+
+        const matches = [];
+        patterns.forEach((re) => {
+          re.lastIndex = 0;
+          let m;
+          while ((m = re.exec(out)) !== null) {
+            const token = m[1] || m[0];
+            const start = m.index + m[0].indexOf(token);
+            const end = start + token.length;
+            if (isCovered(start, end)) continue;
+            matches.push({ start, end, token });
+          }
+        });
+
+        // Prefer earlier, then longer; drop overlaps
+        matches.sort(
+          (a, b) => a.start - b.start || b.end - b.start - (a.end - a.start),
+        );
+        const kept = [];
+        for (const hit of matches) {
+          if (kept.some((k) => hit.start < k.end && hit.end > k.start))
+            continue;
+          kept.push(hit);
+        }
+
+        // Apply from the end so indices stay valid
+        kept
+          .sort((a, b) => b.start - a.start)
+          .forEach(({ start, end, token }) => {
+            out =
+              out.slice(0, start) + `<code>${token}</code>` + out.slice(end);
+          });
+
+        return out;
+      }
+
+      function priorityClass(p) {
+        if (p === 'Must') return 'must';
+        if (p === 'Should') return 'should';
+        return 'stretch';
+      }
+
+      /** Coaching voice: Try this / Check your work; detail+hint collapsed. */
+      function richOrHighlight(text) {
+        if (!text) return '';
+        return typeof text === 'string' && text.includes('<')
+          ? text
+          : highlightPaths(text);
+      }
+
+      function normalizeSteps(instructions) {
+        if (!instructions || !instructions.length) return [];
+        return instructions.map((step) => {
+          if (typeof step === 'string') {
+            return {
+              title: step,
+              do: step,
+              verify: '',
+              detail: '',
+              hint: '',
+              example: null,
+              exampleOpen: false,
+            };
+          }
+          const body = Array.isArray(step.body)
+            ? step.body
+            : step.body
+              ? [step.body]
+              : [];
+          const doText = step.do || body[0] || '';
+          const detailParts = [];
+          if (step.detail) detailParts.push(step.detail);
+          else if (body.length > 1) detailParts.push(...body.slice(1));
+          if (step.note && step.note !== step.detail) detailParts.push(step.note);
+          const example = step.example || null;
+          return {
+            title: step.title || '',
+            do: doText,
+            verify: step.verify || '',
+            detail: detailParts.filter(Boolean).join(' '),
+            hint: step.hint || '',
+            example,
+            exampleOpen: !!(
+              step.openExample ||
+              step.exampleOpen ||
+              (example && example.open)
+            ),
+          };
+        });
+      }
+
+      function renderSteps(instructions, ticketId) {
+        const steps = normalizeSteps(instructions);
+        if (!steps.length) return '';
+        const checks = (state.stepChecks && state.stepChecks[ticketId]) || [];
+        const items = steps
+          .map((step, si) => {
+            const checked = !!checks[si];
+            const extras = [];
+            if (step.detail) {
+              extras.push(
+                collapseBlock(
+                  'Why this matters',
+                  `<p style="margin:0.5rem 0 0">${richOrHighlight(step.detail)}</p>`,
+                ),
+              );
+            }
+            if (step.example) {
+              extras.push(
+                collapseBlock(
+                  `Example: ${step.example.title}`,
+                  renderExample(step.example),
+                  false,
+                  'example-collapse',
+                ),
+              );
+            }
+            if (step.hint) {
+              extras.push(
+                collapseBlock(
+                  'If you get stuck',
+                  `<p style="margin:0.5rem 0 0">${richOrHighlight(step.hint)}</p>`,
+                ),
+              );
+            }
+            return `<li class="step">
+            <div class="step-num" aria-hidden="true"></div>
+            <div class="step-body">
+              <h5 class="step-title">
+                <input type="checkbox" class="step-check" data-si="${si}" ${checked ? 'checked' : ''} aria-label="Mark step ${si + 1} done" />
+                <span>${esc(step.title)}</span>
+              </h5>
+              <p class="step-do">${richOrHighlight(step.do)}</p>
+              ${step.verify ? `<p class="step-verify">${richOrHighlight(step.verify)}</p>` : ''}
+              ${extras.length ? `<div class="step-extras">${extras.join('')}</div>` : ''}
+            </div>
+          </li>`;
+          })
+          .join('');
+        return `<ol class="steps">${items}</ol>`;
+      }
+
+      function renderIntro() {
+        const toolsRows = SPRINT.tools
+          .map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`)
+          .join('');
+        const weekRows = SPRINT.weekMap
+          .map(
+            ([w, focus, ids, cp]) =>
+              `<tr><th>Week ${esc(w)}</th><td>${esc(focus)}</td><td class="mono">${esc(ids)}</td><td>${esc(cp)}</td></tr>`,
+          )
+          .join('');
+
+        document.getElementById('introView').innerHTML = `
+        <p class="brand">Course assignment</p>
+        <h2 id="introTitle">${esc(SPRINT.title)}</h2>
+        <p class="lede">Track tickets, check concepts with short quizzes, and expand code examples when you need them. Progress stays in this browser.</p>
+        ${SPRINT.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
+        <div class="intro-grid two" style="margin-top:1rem">
+          <div class="panel" style="margin:0;box-shadow:none">
+            <h3>What success looks like</h3>
+            <ol class="compact">${SPRINT.success.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+          </div>
+          <div class="panel" style="margin:0;box-shadow:none">
+            <h3>What you will learn</h3>
+            <ul class="compact">${SPRINT.learn.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:1rem;box-shadow:none">
+          <h3>New tools &amp; technologies</h3>
+          <table class="simple"><thead><tr><th>Tool</th><th>Role</th></tr></thead><tbody>${toolsRows}</tbody></table>
+        </div>
+        <div class="panel" style="margin-top:1rem;box-shadow:none">
+          <h3>Week-by-week map</h3>
+          <table class="simple"><thead><tr><th>Week</th><th>Focus</th><th>Tickets</th><th>Checkpoint</th></tr></thead><tbody>${weekRows}</tbody></table>
+          <p style="margin-top:0.75rem">Do <strong>Must</strong> first, then <strong>Should</strong> (S1-11), then <strong>Stretch</strong> if you have time.</p>
+        </div>
+        <details class="collapse">
+          <summary>Backend layered architecture</summary>
+          <div class="body">
+            <p>Outer layers may call inward; inward layers must not import outward.</p>
+            <pre>${esc(SPRINT.architecture)}</pre>
+          </div>
+        </details>
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-primary" id="startTicketsBtn">Start with first ticket</button>
+        </div>
+      `;
+
+        document
+          .getElementById('startTicketsBtn')
+          .addEventListener('click', () => {
+            const first =
+              SPRINT.tickets.find((t) => matchesFilter(t, state.filter)) ||
+              SPRINT.tickets[0];
+            state.showIntro = false;
+            state.currentId = first.id;
+            saveState();
+            renderAll();
+          });
+      }
+
+      function renderNav() {
+        const ul = document.getElementById('ticketNav');
+        ul.innerHTML = '';
+        SPRINT.tickets
+          .filter((t) => matchesFilter(t, state.filter))
+          .forEach((t) => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute(
+              'aria-current',
+              !state.showIntro && state.currentId === t.id ? 'true' : 'false',
+            );
+            const done = !!state.done[t.id];
+            const q = quizStatus(t.id);
+            let qBadge = '';
+            if (q === 'passed')
+              qBadge = `<span class="badge quiz-passed" title="Quiz passed">Q✓</span>`;
+            else if (q === 'failed')
+              qBadge = `<span class="badge quiz-failed" title="Quiz needs review">Q!</span>`;
+            else if (q === 'partial')
+              qBadge = `<span class="badge quiz-partial" title="Quiz in progress">Q…</span>`;
+            btn.innerHTML = `
+          <span class="id">${esc(t.id)}</span>
+          <span class="title">${esc(t.title)}</span>
+          <span>${done ? `<span class="badge done">Done</span>` : ''}${qBadge}</span>
+        `;
+            btn.addEventListener('click', () => {
+              state.showIntro = false;
+              state.currentId = t.id;
+              saveState();
+              renderAll();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            li.appendChild(btn);
+            ul.appendChild(li);
+          });
+      }
+
+      function renderProgress() {
+        const total = SPRINT.tickets.length;
+        const doneCount = SPRINT.tickets.filter((t) => state.done[t.id]).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        document.getElementById('progressLabel').textContent =
+          `${doneCount} / ${total} done`;
+        document.getElementById('progressPct').textContent = `${pct}%`;
+        document.getElementById('progressBar').style.width = `${pct}%`;
+
+        const groups = [
+          ['Must', 'must'],
+          ['Should', 'should'],
+          ['Stretch', 'stretch'],
+        ];
+        document.getElementById('progressBreakdown').innerHTML = groups
+          .map(([label, cls]) => {
+            const list = SPRINT.tickets.filter((t) => t.priority === label);
+            const d = list.filter((t) => state.done[t.id]).length;
+            return `<span class="chip ${cls}">${label}: ${d}/${list.length}</span>`;
+          })
+          .join('');
+      }
+
+      function collapseBlock(title, innerHtml, open = false, extraClass = '') {
+        const cls = ['collapse', extraClass].filter(Boolean).join(' ');
+        return `<details class="${cls}"${open ? ' open' : ''}><summary>${esc(title)}</summary><div class="body">${innerHtml}</div></details>`;
+      }
+
+      function langLabel(lang) {
+        const key = String(lang || 'text').toLowerCase();
+        const map = {
+          yaml: 'YAML',
+          yml: 'YAML',
+          python: 'Python',
+          bash: 'Bash',
+          powershell: 'PowerShell',
+          dockerfile: 'Dockerfile',
+          ts: 'TypeScript',
+          tsx: 'TSX',
+          text: 'Text',
+        };
+        return map[key] || key.toUpperCase();
+      }
+
+      function renderExample(example) {
+        if (!example) return '';
+        const title = example.title || 'Snippet';
+        const lang = langLabel(example.lang);
+        return `<div class="example-frame">
+          <div class="example-frame-header">
+            <span class="example-lang">${esc(lang)}</span>
+            <span class="example-frame-title">${esc(title)}</span>
+          </div>
+          <pre class="example-pre"><code>${esc(example.code || '')}</code></pre>
+        </div>`;
+      }
+
+      function renderQuiz(ticket) {
+        const answers =
+          state.quizAnswers[ticket.id] || Array(ticket.quiz.length).fill(null);
+        const submitted = !!state.quizSubmitted[ticket.id];
+
+        const questions = ticket.quiz
+          .map((q, qi) => {
+            const selected = answers[qi];
+            const choices = q.choices
+              .map((c, ci) => {
+                let cls = '';
+                if (submitted) {
+                  if (ci === q.correctIndex) cls = 'correct';
+                  else if (selected === ci && ci !== q.correctIndex)
+                    cls = 'incorrect';
+                }
+                return `<label class="${cls}">
+                <input type="radio" name="quiz-${ticket.id}-${qi}" value="${ci}" ${selected === ci ? 'checked' : ''} ${submitted ? 'disabled' : ''} />
+                <span>${esc(c)}</span>
+              </label>`;
+              })
+              .join('');
+
+            let explain = '';
+            if (submitted && selected !== null && selected !== undefined) {
+              const ok = selected === q.correctIndex;
+              explain = `<div class="explain ${ok ? 'ok' : 'bad'}">${ok ? 'Correct. ' : 'Not quite. '}${esc(q.explain)}</div>`;
+            } else if (
+              submitted &&
+              (selected === null || selected === undefined)
+            ) {
+              explain = `<div class="explain bad">Unanswered. ${esc(q.explain)}</div>`;
+            }
+
+            return `<div class="quiz-q" data-qi="${qi}">
+            <p>Q${qi + 1}. ${esc(q.question)}</p>
+            <div class="choices">${choices}</div>
+            ${explain}
+          </div>`;
+          })
+          .join('');
+
+        return `
+        <div class="panel" id="quizPanel">
+          <h3>Check your understanding</h3>
+          <p style="margin-top:0;color:var(--muted);font-size:0.92rem">Short questions on the “New here” ideas. You can still mark the ticket done if a quiz is incomplete—you’ll get a soft warning.</p>
+          ${questions}
+          <div class="ticket-actions">
+            ${
+              submitted
+                ? `<button type="button" class="btn btn-ghost" id="retakeQuizBtn">Retake quiz</button>`
+                : `<button type="button" class="btn btn-primary" id="submitQuizBtn">Check answers</button>`
+            }
+          </div>
+        </div>
+      `;
+      }
+
+      function renderTicket(ticket) {
+        const idx = SPRINT.tickets.findIndex((t) => t.id === ticket.id);
+        const prev = idx > 0 ? SPRINT.tickets[idx - 1] : null;
+        const next =
+          idx < SPRINT.tickets.length - 1 ? SPRINT.tickets[idx + 1] : null;
+        const done = !!state.done[ticket.id];
+        const acceptState =
+          state.acceptance[ticket.id] ||
+          Array(ticket.acceptance.length).fill(false);
+
+        const docs = ticket.docs?.length
+          ? `<h4>Docs &amp; tutorials</h4><ul class="docs">${ticket.docs
+              .map(
+                ([label, href]) =>
+                  `<li><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></li>`,
+              )
+              .join('')}</ul>`
+          : '';
+
+        const ignoreTable = ticket.ignoreTable
+          ? `<table class="simple" style="margin:0.5rem 0"><thead><tr><th>Pattern</th><th>Why</th></tr></thead><tbody>${ticket.ignoreTable
+              .map(
+                ([a, b]) =>
+                  `<tr><td class="mono">${esc(a)}</td><td>${esc(b)}</td></tr>`,
+              )
+              .join('')}</tbody></table>`
+          : '';
+
+        const codeHtml = ticket.codeBlocks
+          .map((b) =>
+            collapseBlock(
+              `Example: ${b.title}`,
+              renderExample({
+                title: b.title,
+                lang: b.lang || 'text',
+                code: b.code,
+              }),
+              false,
+              'example-collapse',
+            ),
+          )
+          .join('');
+
+        const hintsHtml = ticket.hints?.length
+          ? collapseBlock(
+              'Stuck?',
+              `<ul class="compact">${ticket.hints.map((h) => `<li>${highlightPaths(h)}</li>`).join('')}</ul>`,
+            )
+          : '';
+
+        const pathsHtml = `<div class="path-list">${String(ticket.paths)
+          .split(',')
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .map((p) => `<code>${esc(p)}</code>`)
+          .join('')}</div>`;
+
+        const softNeeded = !quizBlocksDone(ticket.id);
+        let softBanner = '';
+        if (done && softNeeded) {
+          softBanner = `<div class="banner warn">Marked done with quiz incomplete or incorrect — review “New here” when you can.</div>`;
+        } else if (done) {
+          softBanner = `<div class="banner ok">Ticket marked done.</div>`;
+        }
+
+        document.getElementById('ticketView').innerHTML = `
+        <div class="hero" style="margin-bottom:1rem">
+          <p class="brand">${esc(ticket.id)} · Week ${esc(String(ticket.week === 'stretch' ? '—' : ticket.week))}</p>
+          <h2 style="margin:0">${esc(ticket.title)}</h2>
+          <div class="meta-row" style="margin-top:0.75rem">
+            <span class="chip ${priorityClass(ticket.priority)}">${esc(ticket.priority)}</span>
+            <span class="chip">Type: ${esc(ticket.type)}</span>
+            <span class="chip">Estimate: ${esc(ticket.estimate)}</span>
+            <span class="chip">Depends on: ${esc(ticket.dependsOn)}</span>
+            ${done ? `<span class="badge done">Done</span>` : ''}
+          </div>
+          ${softBanner}
+        </div>
+
+        <div class="panel">
+          <h3>New here: ${esc(ticket.newHereTitle)}</h3>
+          ${ticket.newHere.map((p) => `<p>${p}</p>`).join('')}
+          ${ignoreTable}
+          ${docs}
+        </div>
+
+        ${renderQuiz(ticket)}
+
+        <div class="panel">
+          <h3>Your task</h3>
+          <p class="goal-blurb">${highlightPaths(ticket.task)}</p>
+          <h4>Files you'll touch</h4>
+          ${pathsHtml}
+          <h4>Walk through it</h4>
+          ${renderSteps(ticket.instructions, ticket.id)}
+          ${codeHtml}
+          <h4>Stay focused</h4>
+          <div class="scope"><ul class="compact">${ticket.stayInScope.map((s) => `<li>${highlightPaths(s)}</li>`).join('')}</ul></div>
+          ${hintsHtml}
+        </div>
+
+        <div class="panel">
+          <h3>Acceptance criteria</h3>
+          <ul class="accept-list" id="acceptList">
+            ${ticket.acceptance
+              .map(
+                (a, i) => `<li>
+                <input type="checkbox" id="acc-${ticket.id}-${i}" data-ai="${i}" ${acceptState[i] ? 'checked' : ''} />
+                <label for="acc-${ticket.id}-${i}">${highlightPaths(a)}</label>
+              </li>`,
+              )
+              .join('')}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>Commit</h3>
+          <p>${highlightPaths(ticket.commit)}</p>
+        </div>
+
+        <div id="markWarn" class="banner warn hidden" role="status"></div>
+
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-ghost" id="prevBtn" ${prev ? '' : 'disabled'}>${prev ? '← ' + prev.id : '← Prev'}</button>
+          <button type="button" class="btn btn-ghost" id="nextBtn" ${next ? '' : 'disabled'}>${next ? next.id + ' →' : 'Next →'}</button>
+          <span class="spacer"></span>
+          ${
+            done
+              ? `<button type="button" class="btn btn-ghost" id="undoDoneBtn">Undo done</button>`
+              : `<button type="button" class="btn btn-primary" id="markDoneBtn">Mark as done</button>`
+          }
+        </div>
+      `;
+
+        // quiz events
+        ticket.quiz.forEach((_, qi) => {
+          document
+            .querySelectorAll(`input[name="quiz-${ticket.id}-${qi}"]`)
+            .forEach((input) => {
+              input.addEventListener('change', () => {
+                if (!state.quizAnswers[ticket.id]) {
+                  state.quizAnswers[ticket.id] = Array(ticket.quiz.length).fill(
+                    null,
+                  );
+                }
+                state.quizAnswers[ticket.id][qi] = Number(input.value);
+                saveState();
+                renderNav();
+                renderProgress();
+              });
+            });
+        });
+
+        const submitBtn = document.getElementById('submitQuizBtn');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            if (!state.quizAnswers[ticket.id]) {
+              state.quizAnswers[ticket.id] = Array(ticket.quiz.length).fill(
+                null,
+              );
+            }
+            state.quizSubmitted[ticket.id] = true;
+            saveState();
+            renderAll();
+          });
+        }
+        const retakeBtn = document.getElementById('retakeQuizBtn');
+        if (retakeBtn) {
+          retakeBtn.addEventListener('click', () => {
+            state.quizSubmitted[ticket.id] = false;
+            state.quizAnswers[ticket.id] = Array(ticket.quiz.length).fill(null);
+            saveState();
+            renderAll();
+          });
+        }
+
+        // step checks (visual only; does not affect Mark done)
+        document.querySelectorAll('.step-check').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const si = Number(cb.dataset.si);
+            if (!state.stepChecks[ticket.id]) {
+              state.stepChecks[ticket.id] = Array(
+                ticket.instructions.length,
+              ).fill(false);
+            }
+            state.stepChecks[ticket.id][si] = cb.checked;
+            saveState();
+          });
+        });
+
+        // acceptance
+        document
+          .querySelectorAll('#acceptList input[type=checkbox]')
+          .forEach((cb) => {
+            cb.addEventListener('change', () => {
+              const ai = Number(cb.dataset.ai);
+              if (!state.acceptance[ticket.id]) {
+                state.acceptance[ticket.id] = Array(
+                  ticket.acceptance.length,
+                ).fill(false);
+              }
+              state.acceptance[ticket.id][ai] = cb.checked;
+              saveState();
+            });
+          });
+
+        const markBtn = document.getElementById('markDoneBtn');
+        if (markBtn) {
+          markBtn.addEventListener('click', () => {
+            const warn = document.getElementById('markWarn');
+            if (!quizBlocksDone(ticket.id) && !state.softWarnAck[ticket.id]) {
+              warn.classList.remove('hidden');
+              warn.innerHTML = `Quiz incomplete or has wrong answers — review <strong>New here</strong>, then continue if you are sure.
+              <div class="ticket-actions" style="margin-top:0.5rem">
+                <button type="button" class="btn btn-warn" id="confirmDoneAnyway">Mark done anyway</button>
+                <button type="button" class="btn btn-ghost" id="cancelSoftWarn">Cancel</button>
+              </div>`;
+              document
+                .getElementById('confirmDoneAnyway')
+                .addEventListener('click', () => {
+                  state.softWarnAck[ticket.id] = true;
+                  state.done[ticket.id] = true;
+                  saveState();
+                  renderAll();
+                });
+              document
+                .getElementById('cancelSoftWarn')
+                .addEventListener('click', () => {
+                  warn.classList.add('hidden');
+                  warn.innerHTML = '';
+                });
+              return;
+            }
+            state.done[ticket.id] = true;
+            saveState();
+            renderAll();
+          });
+        }
+
+        const undoBtn = document.getElementById('undoDoneBtn');
+        if (undoBtn) {
+          undoBtn.addEventListener('click', () => {
+            state.done[ticket.id] = false;
+            state.softWarnAck[ticket.id] = false;
+            saveState();
+            renderAll();
+          });
+        }
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+          if (!prev) return;
+          state.currentId = prev.id;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+          if (!next) return;
+          state.currentId = next.id;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      function setTicketPriorityTheme(priority) {
+        const root = document.body;
+        root.classList.remove(
+          'ticket-priority-must',
+          'ticket-priority-should',
+          'ticket-priority-stretch',
+        );
+        const key = priorityClass(priority);
+        if (key === 'must' || key === 'should' || key === 'stretch') {
+          root.classList.add(`ticket-priority-${key}`);
+        }
+      }
+
+      function renderAll() {
+        renderProgress();
+        renderNav();
+        document.querySelectorAll('.filters button').forEach((b) => {
+          b.setAttribute(
+            'aria-pressed',
+            b.dataset.filter === state.filter ? 'true' : 'false',
+          );
+        });
+
+        if (state.showIntro || !state.currentId) {
+          document.getElementById('introView').classList.remove('hidden');
+          document.getElementById('ticketView').classList.add('hidden');
+          setTicketPriorityTheme(null);
+          renderIntro();
+        } else {
+          document.getElementById('introView').classList.add('hidden');
+          document.getElementById('ticketView').classList.remove('hidden');
+          const t = ticketById(state.currentId) || SPRINT.tickets[0];
+          state.currentId = t.id;
+          setTicketPriorityTheme(t.priority);
+          renderTicket(t);
+        }
+      }
+
+      /* ---- chrome events ---- */
+      document.querySelectorAll('.filters button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('showIntroBtn').addEventListener('click', () => {
+        state.showIntro = true;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        if (
+          !confirm('Reset all Sprint 1 interactive progress in this browser?')
+        )
+          return;
+        state = defaultState();
+        saveState();
+        renderAll();
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>
